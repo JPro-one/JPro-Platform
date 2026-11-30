@@ -11,4 +11,5 @@ if [[ "$VERSION" == *-SNAPSHOT ]]; then
     exit 1
 fi
 
-./gradlew publishAllPublicationsToCentralBundleRepository publishToMavenCentralPortal
+rm -rf build/publish-bundle
+./gradlew publishToMavenCentralPortal
