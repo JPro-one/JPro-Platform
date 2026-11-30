@@ -326,10 +326,12 @@ configure(publishedProjects) {
                     password System.getenv("SANDEC_ARTIFACTORY_PASSWORD")
                 }
             }
-            maven {
-                // one bundle for all modules, so a release is a single upload to Maven Central
-                name = 'centralBundle'
-                url = rootProject.layout.buildDirectory.dir('publish-bundle')
+            if (project != rootProject) {
+                // into the directory the root project zips, so a release is a single upload to Maven Central
+                maven {
+                    name = 'centralBundle'
+                    url = rootProject.layout.buildDirectory.dir('repos/bundles')
+                }
             }
         }
     }
@@ -352,11 +354,13 @@ configure(publishedProjects) {
 apply plugin: 'tech.yanand.maven-central-publish'
 
 mavenCentral {
-    repoDir = layout.buildDirectory.dir('publish-bundle')
     authToken = System.getenv("MAVEN_CENTRAL_AUTH_TOKEN")
     publishingType = System.getenv("MAVEN_CENTRAL_PUBLISHING_TYPE") ?: 'AUTOMATIC'
 }
 
-tasks.named('publishToMavenCentralPortal') {
-    dependsOn publishedProjects.collect { it.tasks.named('publishAllPublicationsToCentralBundleRepository') }
+// The plugin zips the root project's build/repos/bundles and uploads that zip.
+def bundleTasks = (publishedProjects - rootProject).collect { it.tasks.named('publishAllPublicationsToCentralBundleRepository') }
+tasks.named('zipBundleForUpload') { dependsOn bundleTasks }
+publishedProjects.each { p ->
+    p.tasks.withType(PublishToMavenRepository).configureEach { mustRunAfter rootProject.tasks.named('deleteBundleRepo') }
 }
