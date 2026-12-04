@@ -6,7 +6,7 @@ import simplefx.all._
 import simplefx.util.Predef._
 
 import java.net.URI
-import one.jpro.platform.routing.sessionmanager.SessionManager
+import one.jpro.platform.routing.sessionmanager.{BasePath, SessionManager}
 import org.slf4j.{Logger, LoggerFactory}
 
 /**
@@ -190,6 +190,8 @@ object LinkUtil {
       WebAPI.getWebAPI(node, webapi => {
 
         val aElem = webapi.wrapNode("a", node)
+        // The href is what the browser opens on a middle click or in a new tab, so it needs the reverse-proxy prefix.
+        val basePath = BasePath.of(webapi)
 
         val divBox = webapi.executeScriptWithVariable("document.createElement('div')");
         webapi.executeScript(
@@ -221,7 +223,7 @@ object LinkUtil {
                |};""".stripMargin
           } else s"${aElem.getName}.onclick = null;"
           webapi.executeScript(
-            s"""${aElem.getName}.href = '${link.replace(" ", "%20").replace("'", "\\'")}';
+            s"""${aElem.getName}.href = '${basePath.toBrowser(link).replace(" ", "%20").replace("'", "\\'")}';
                |$script
                |""".stripMargin)
         }
