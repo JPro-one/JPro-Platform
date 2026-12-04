@@ -74,6 +74,20 @@ public interface HttpServer extends AutoCloseable {
      */
     int getServerPort();
 
+    /**
+     * Return the root URL of this server as the browser sees it, without a trailing slash, e.g.
+     * {@code https://example.com/myapp} when a reverse proxy serves the application under {@code /myapp}.
+     * Relative redirect URIs such as {@code /auth/callback} are resolved against it.
+     *
+     * @return the server root URL
+     */
+    default String getServerRootURL() {
+        final String host = getServerHost();
+        final int port = getServerPort();
+        final String scheme = host.equals("localhost") ? "http" : "https";
+        return scheme + "://" + host + (port > 0 ? ":" + port : "");
+    }
+
     default Map<String, String> getQueryParams() {
         Map<String, String> result = new HashMap<>();
         final Map<String, List<String>> params = getParameters();

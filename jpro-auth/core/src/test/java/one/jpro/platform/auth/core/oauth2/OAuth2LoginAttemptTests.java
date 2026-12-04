@@ -140,6 +140,14 @@ public class OAuth2LoginAttemptTests {
     }
 
     @Test
+    void relativeRedirectUriResolvesAgainstTheServerRoot() {
+        Map<String, String> url = query(provider.authorizationUrl(new OAuth2Credentials()
+                .setRedirectUri("/callback").setScopes(List.of("email"))));
+        String redirectUri = java.net.URLDecoder.decode(url.get("redirect_uri"), java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue(redirectUri.matches("http://(localhost|127\\.0\\.0\\.1):\\d+/callback"), redirectUri);
+    }
+
+    @Test
     void authorizationUrlLeavesTheCredentialsUnchanged() {
         OAuth2Credentials credentials = new OAuth2Credentials().setRedirectUri("/callback")
                 .setScopes(List.of("openid"));
