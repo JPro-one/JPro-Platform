@@ -151,7 +151,7 @@ public abstract class JProPlaywrightTest {
 
     /**
      * Start a JPro server by running an arbitrary {@code command} (build-tool agnostic) from the
-     * project root, clearing {@code logsDir} first and blocking until {@code /status/alive} answers
+     * project root, clearing {@code logsDir} first and blocking until {@code /jpro/status/alive} answers
      * 200. Build the command with {@link #gradleCommand}, or pass your own (Maven, Docker, ...).
      *
      * @param logsDir the server's log directory, cleared before start (e.g. {@code <module>/logs})
@@ -247,7 +247,7 @@ public abstract class JProPlaywrightTest {
         while (System.currentTimeMillis() < deadline) {
             try {
                 HttpURLConnection conn = (HttpURLConnection)
-                        URI.create(BASE_URL + "/status/alive").toURL().openConnection();
+                        URI.create(BASE_URL + "/jpro/status/alive").toURL().openConnection();
                 conn.setConnectTimeout(2000);
                 conn.setReadTimeout(2000);
                 if (conn.getResponseCode() == 200) return;

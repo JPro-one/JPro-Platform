@@ -198,7 +198,7 @@ a `ScrollPane` doesn't need this.)
   }
 </style>
 
-<jpro-app href="/app/default" nativescrolling="true" fxHeight="true" nativeZooming="true"></jpro-app>
+<jpro-app href="jpro/app/default" nativescrolling="true" fxHeight="true" nativeZooming="true"></jpro-app>
 ```
 
 **Clip with `overflow-x: clip`, or clip `<html>` only.** Any element whose overflow is `hidden`,
