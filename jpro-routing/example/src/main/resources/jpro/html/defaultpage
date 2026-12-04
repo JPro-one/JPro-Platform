@@ -6,16 +6,16 @@
     <meta charset="UTF-8">
     <meta name="description" content="initial description">
 
-    <link rel="stylesheet" type="text/css" href="/jpro/css/jpro.css">
+    <link rel="stylesheet" type="text/css" href="${JPRO_ROOT}/jpro/css/jpro.css">
 
-    <script src="/jpro/js/jpro.js" type="text/javascript"></script>
+    <script src="${JPRO_ROOT}/jpro/js/jpro.js" type="text/javascript"></script>
 
 </head>
 <body style="overflow-x: hidden;">
 
 
 <div>
-    <jpro-app href="/app/default" fxHeight="false" fullscreen="true" loader="none" nativeScrolling="true" snapshot="auto" userSelect="true" />
+    <jpro-app href="jpro/app/default" fxHeight="false" fullscreen="true" loader="none" nativeScrolling="true" snapshot="auto" userSelect="true" />
 </div>
 
 </body>

@@ -127,7 +127,7 @@ object AppCrawler {
     if(url.startsWith("http")) {
       url
     } else {
-      "/app/default/resourcesencoded/" + url
+      "/jpro/app/default/resourcesencoded/" + url
     }
   }
 
