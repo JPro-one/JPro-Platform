@@ -57,7 +57,7 @@ public class UserAgent {
         registerPromise = webapi.js().evalAsync(startPromise.getName() + ".then(() => { " + jsRegistrator.getName() + ".register(); });");
 
 
-        //webapi.executeScript(jsUserAgent.getName() + ".onInvite.addListener(" + jsFun.getName() + ");");
+        //webapi.js().execute(jsUserAgent.getName() + ".onInvite.addListener(" + jsFun.getName() + ");");
     }
 
     /**
