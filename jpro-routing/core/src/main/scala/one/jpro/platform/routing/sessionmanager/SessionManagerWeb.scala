@@ -99,7 +99,8 @@ class SessionManagerWeb(val webApp: RouteNode, val webAPI: WebAPI) extends Sessi
   def start(): Response = {
     logger.debug("registering popstate")
     webAPI.registerJavaFunction("popstatejava", (s: String) => {
-      gotoFullEncodedURL(basePath.fromBrowser(s.drop(1).dropRight(1).replace("\\\"", "\"")))
+      // The browser already moved in its history, so pushing would wipe the forward entries.
+      gotoFullEncodedURL(basePath.fromBrowser(s.drop(1).dropRight(1).replace("\\\"", "\"")), pushState = false)
     })
     webAPI.registerJavaFunction("jproGotoURL", (s: String) => {
       gotoURL(s.drop(1).dropRight(1).replace("\\\"", "\""))
