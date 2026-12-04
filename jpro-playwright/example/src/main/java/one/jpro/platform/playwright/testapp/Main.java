@@ -31,7 +31,7 @@ public class Main extends RouteApp {
                 .and(get("/jserror", request -> {
                     if (WebAPI.isBrowser()) {
                         WebAPI.getWebAPI(getStage())
-                                .executeScript("console.error('intentional test error from /jserror')");
+                                .js().execute("console.error('intentional test error from /jserror')");
                     }
                     return Response.node(new Label("js-error page"));
                 }))

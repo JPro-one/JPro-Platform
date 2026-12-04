@@ -55,7 +55,7 @@ public class RTCPeerConnection {
      */
     public RTCPeerConnection(WebAPI webAPI, String conf) {
         this.webAPI = webAPI;
-        js = webAPI.executeScriptWithVariable("new RTCPeerConnection(" + conf + ");");
+        js = webAPI.js().eval("new RTCPeerConnection(" + conf + ");");
 
         listenToProperty("connectionState", connectionState::set);
         listenToProperty("iceConnectionState", iceConnectionState::set);
@@ -63,12 +63,12 @@ public class RTCPeerConnection {
         listenToProperty("signalingState", signalingState::set);
 
         listenToJS("track", event -> {
-            JSVariable track = webAPI.executeScriptWithVariable(event.getName() + ".streams[0];");
+            JSVariable track = webAPI.js().eval(event.getName() + ".streams[0];");
             tracks.add(track);
         });
 
         listenToJS("icecandidate", iceCandidate ->
-            webAPI.executeScriptWithFuture(iceCandidate.getName() + ".candidate").thenAccept(str -> {
+            webAPI.js().evalString(iceCandidate.getName() + ".candidate").thenAccept(str -> {
                 iceCandidates.add(str);
                 onNewIceCandidate.accept(str);
             }));
@@ -139,7 +139,7 @@ public class RTCPeerConnection {
 
     private void listenToJS(String propName, Consumer<JSVariable> setter) {
         var jsFun = webAPI.registerJavaFunctionWithVariable(setter);
-        webAPI.executeScript(js.getName() + ".on" + propName + " = function(str){ " + jsFun.getName() + "(str);};");
+        webAPI.js().execute(js.getName() + ".on" + propName + " = function(str){ " + jsFun.getName() + "(str);};");
         hardReferences.add(jsFun);
     }
 
@@ -149,7 +149,7 @@ public class RTCPeerConnection {
             str = str.substring(1, str.length() - 1);
             setter.accept(str);
         });
-        webAPI.executeScript(js.getName() + ".on" + propName + "change = function(str){" + jsFun.getName() + "(str);};" +
+        webAPI.js().execute(js.getName() + ".on" + propName + "change = function(str){" + jsFun.getName() + "(str);};" +
           jsFun.getName() + "(" + js.getName() + "." + propName + ");");
         hardReferences.add(jsFun);
     }
@@ -158,14 +158,14 @@ public class RTCPeerConnection {
     public CompletableFuture<String> createOfferAndSetLocal() {
         return webAPI.executeJSAsync("const offer = await "+js.getName()+".createOffer();" +
           "await "+js.getName()+".setLocalDescription(offer);" +
-          "return offer;").thenCompose(js -> webAPI.executeScriptWithFuture(js.getName()));
+          "return offer;").thenCompose(js -> webAPI.js().evalString(js.getName()));
     }
 
     /** Creates an answer and sets it as the local description; resolves with the answer SDP. */
     public CompletableFuture<String> createAnswerAndSetLocal() {
         return webAPI.executeJSAsync("const answer = await "+js.getName()+".createAnswer();" +
           "await "+js.getName()+".setLocalDescription(answer);" +
-          "return answer;").thenCompose(js -> webAPI.executeScriptWithFuture(js.getName()));
+          "return answer;").thenCompose(js -> webAPI.js().evalString(js.getName()));
     }
 
     /** Sets the local session description from the given SDP. */
@@ -185,7 +185,7 @@ public class RTCPeerConnection {
 
     /** Adds all tracks of the given (already resolved) media stream to this connection. */
     public CompletableFuture<String> addStream(JSVariable stream) {
-        return webAPI.executeScriptWithFuture(stream.getName() + ".getTracks().forEach(function(track) {" +
+        return webAPI.js().evalString(stream.getName() + ".getTracks().forEach(function(track) {" +
           js.getName() + ".addTrack(track, " + stream.getName() + ");" +
           "}); undefined;");
     }
@@ -193,7 +193,7 @@ public class RTCPeerConnection {
     /** Stops and removes all senders' tracks for the given stream. */
     public CompletableFuture<JSVariable> removeStream(MediaStream stream) {
         return stream.js().thenApply(s ->
-            webAPI.executeScriptWithVariable(js.getName() + ".getSenders().forEach(sender => {" +
+            webAPI.js().eval(js.getName() + ".getSenders().forEach(sender => {" +
               "if (sender.track) {" +
               "sender.track.stop();" +
               "}" +
@@ -203,12 +203,12 @@ public class RTCPeerConnection {
 
     /** Adds a single track to this connection. */
     public void addTrack(JSVariable track) {
-        webAPI.executeScript(js.getName() + ".addTrack(" + track.getName() + ");");
+        webAPI.js().execute(js.getName() + ".addTrack(" + track.getName() + ");");
     }
 
     /** Removes a single track sender from this connection. */
     public void removeTrack(JSVariable track) {
-        webAPI.executeScript(js.getName() + ".removeTrack(" + track.getName() + ");");
+        webAPI.js().execute(js.getName() + ".removeTrack(" + track.getName() + ");");
     }
 
     /**
@@ -223,7 +223,7 @@ public class RTCPeerConnection {
         if(iceCandidate.equals("null")) {
             throw new IllegalArgumentException("iceCandidate was String 'null'");
         }
-        webAPI.executeScript(js.getName() + ".addIceCandidate(new RTCIceCandidate(" + iceCandidate + "));");
+        webAPI.js().execute(js.getName() + ".addIceCandidate(new RTCIceCandidate(" + iceCandidate + "));");
     }
 
     /**

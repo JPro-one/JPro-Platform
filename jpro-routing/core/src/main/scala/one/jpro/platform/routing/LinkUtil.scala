@@ -191,8 +191,8 @@ object LinkUtil {
 
         val aElem = webapi.wrapNode("a", node)
 
-        val divBox = webapi.executeScriptWithVariable("document.createElement('div')");
-        webapi.executeScript(
+        val divBox = webapi.js().eval("document.createElement('div')");
+        webapi.js().execute(
           s"""
              |${aElem.getName}.style.pointerEvents = 'auto';
              |${aElem.getName}.tabIndex = -1;
@@ -203,7 +203,7 @@ object LinkUtil {
              |""".stripMargin)
         node.labWH --> { wh =>
           // set WH to a
-          webapi.executeScript(
+          webapi.js().execute(
             s"""
                |${divBox.getName}.style.width = '${wh._1}px';
                |${divBox.getName}.style.height = '${wh._2}px';
@@ -220,7 +220,7 @@ object LinkUtil {
                |  }
                |};""".stripMargin
           } else s"${aElem.getName}.onclick = null;"
-          webapi.executeScript(
+          webapi.js().execute(
             s"""${aElem.getName}.href = '${link.replace(" ", "%20").replace("'", "\\'")}';
                |$script
                |""".stripMargin)
@@ -228,10 +228,10 @@ object LinkUtil {
 
         external --> { external =>
           if(external) {
-            webapi.executeScript(
+            webapi.js().execute(
               s"""${aElem.getName}.target = '_blank';""".stripMargin)
           } else {
-            webapi.executeScript(
+            webapi.js().execute(
               s"""${aElem.getName}.removeAttribute("target");""".stripMargin)
           }
         }
@@ -239,10 +239,10 @@ object LinkUtil {
           // have to escape ' in text
           if(x.isDefined) {
             val escapedText = x.get.replace("'","\\'")
-            webapi.executeScript(
+            webapi.js().execute(
               s"""${aElem.getName}.title = '$escapedText';""".stripMargin)
           } else {
-            webapi.executeScript(
+            webapi.js().execute(
               s"""${aElem.getName}.removeAttribute("title");""".stripMargin)
           }
         }
