@@ -20,6 +20,7 @@ public class QueryPlaywrightApp extends RouteApp {
     @Override
     public Route createRoute() {
         return Route.empty()
+                .and(Route.redirect("/", "/query"))
                 .and(Route.get("/query", QueryPlaywrightApp::view));
     }
 
