@@ -987,29 +987,21 @@ public class OAuth2AuthenticationProvider implements AuthenticationProvider<Cred
 
     /**
      * Normalizes the given URI string to ensure it is a complete URI. If the URI starts with '/',
-     * the server's host and port from the internal {@link HttpServer} are prepended. When running
-     * locally with {@code localhost} and {@link OAuth2Options#isUseLoopbackIpAddress()} is true,
-     * the loopback IP address is used instead. In most cases, {@code http} is used for local
-     * addresses and {@code https} otherwise.
+     * it is resolved against {@link HttpServer#getServerRootURL()}, which in the browser includes
+     * the path prefix of a reverse proxy. When running locally with {@code localhost} and
+     * {@link OAuth2Options#isUseLoopbackIpAddress()} is true, the loopback IP address is used instead.
      *
      * @param uri the URI string (may be a partial URI, e.g., "/callback")
      * @return the normalized absolute URI
      */
     private String normalizeUri(String uri) {
-        if (httpServer != null && uri != null && uri.charAt(0) == '/') {
-            final int port = httpServer.getServerPort();
-            String server = httpServer.getServerHost();
-            boolean isLocalAddress = server.equals("localhost");
-
-            if (options.isUseLoopbackIpAddress() && isLocalAddress) {
-                server = InetAddress.getLoopbackAddress().getHostAddress();
+        if (httpServer != null && uri != null && uri.startsWith("/")) {
+            String root = httpServer.getServerRootURL();
+            if (options.isUseLoopbackIpAddress()) {
+                root = root.replaceFirst("^([a-zA-Z][a-zA-Z0-9+.-]*://)localhost(?=[:/]|$)",
+                        "$1" + InetAddress.getLoopbackAddress().getHostAddress());
             }
-            if (port > 0) {
-                server += ":" + port;
-            }
-            // If truly local, we can use http; otherwise https might be necessary
-            final String serverUrl = isLocalAddress ? "http://" + server : "https://" + server;
-            return serverUrl + uri;
+            return root + uri;
         }
         return uri;
     }
