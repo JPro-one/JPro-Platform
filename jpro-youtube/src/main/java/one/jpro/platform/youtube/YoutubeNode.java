@@ -35,13 +35,13 @@ public class YoutubeNode extends StackPane {
             WebAPI.getWebAPI(this, webAPI -> {
                 var elem = webAPI.getHTMLViewElement(htmlView);
                 widthProperty().addListener((observable, oldValue, newValue) -> {
-                    webAPI.executeScript(elem.getName()+".firstElementChild.width = "+newValue.intValue()+";");
+                    webAPI.js().execute(elem.getName()+".firstElementChild.width = "+newValue.intValue()+";");
                 });
                 heightProperty().addListener((observable, oldValue, newValue) -> {
-                    webAPI.executeScript(elem.getName()+".firstElementChild.height = "+newValue.intValue()+";");
+                    webAPI.js().execute(elem.getName()+".firstElementChild.height = "+newValue.intValue()+";");
                 });
-                webAPI.executeScript(elem.getName()+".firstElementChild.width = "+getWidth()+";");
-                webAPI.executeScript(elem.getName()+".firstElementChild.height = "+getHeight()+";");
+                webAPI.js().execute(elem.getName()+".firstElementChild.width = "+getWidth()+";");
+                webAPI.js().execute(elem.getName()+".firstElementChild.height = "+getHeight()+";");
             });
         } else {
             var webView = new WebView();
