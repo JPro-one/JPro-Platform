@@ -10,6 +10,12 @@ Requires JPro 2026.5.0 or newer.
 * **JPro 2026.5.0:** the Platform uses the new `/jpro/` endpoints. Update your own HTML templates as described in
   the JPro 2026.5.0 changelog: `<jpro-app href="jpro/app/default">` and `${JPRO_ROOT}`-based URLs.
 
+#### Changes
+* **JavaScript API:** all modules run JavaScript through `WebAPI.js()` instead of the deprecated `executeScript`
+  methods, which JPro 2026.5.0 replaced.
+* **jpro-webrtc:** when the JavaScript fails, the futures of `createOfferAndSetLocal`, `createAnswerAndSetLocal` and
+  `addStream` now complete exceptionally. Before, they never completed.
+
 #### Bugfixes
 * **jpro-routing:** image URLs from `AppCrawler` point to `/jpro/app/default/resourcesencoded/`, so they load
   on JPro 2026.5.0.
