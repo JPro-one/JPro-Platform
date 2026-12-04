@@ -404,7 +404,7 @@ public class OAuth2AuthenticationProvider implements AuthenticationProvider<Cred
 
         final WebAPI webAPI = browserWebAPI();
         if (webAPI != null) {
-            webAPI.executeScript(loginAttemptCookieScript(state, attempt.encode(), LOGIN_ATTEMPT_MAX_AGE_SECONDS));
+            webAPI.js().execute(loginAttemptCookieScript(state, attempt.encode(), LOGIN_ATTEMPT_MAX_AGE_SECONDS));
         }
     }
 
@@ -420,7 +420,7 @@ public class OAuth2AuthenticationProvider implements AuthenticationProvider<Cred
         final WebAPI webAPI = browserWebAPI();
         if (webAPI != null) {
             final String cookie = loginAttemptCookieValue(webAPI.getCookies(), state);
-            webAPI.executeScript(loginAttemptCookieScript(state, "", 0));
+            webAPI.js().execute(loginAttemptCookieScript(state, "", 0));
             if (attempt == null && cookie != null) attempt = LoginAttempt.decode(cookie);
         }
         if (attempt != null && attempt.createdMillis() < System.currentTimeMillis() - LOGIN_ATTEMPT_MAX_AGE_SECONDS * 1000L) {
