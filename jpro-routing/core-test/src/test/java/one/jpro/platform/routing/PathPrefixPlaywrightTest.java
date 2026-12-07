@@ -63,6 +63,19 @@ public class PathPrefixPlaywrightTest extends JProPlaywrightTest {
         JProWait.waitForValue(expected, () -> page.url());
     }
 
+    private String href(String id) {
+        return (String) page.locator(".jpro-id-" + id)
+                .evaluate("e => (e.closest('a') || e.querySelector('a')).getAttribute('href')");
+    }
+
+    @Test
+    void absoluteLinkToTheSameOriginStaysOutsideThePrefix() {
+        page.navigate(base + "/query");
+        waitForRunning(page);
+        awaitText("keys", "");
+        assertEquals("http://localhost:" + proxy.port() + "/outside", href("absolute-link"));
+    }
+
     @Test
     void redirectFromTheRootKeepsThePrefix() {
         page.navigate(base + "/");
@@ -85,9 +98,7 @@ public class PathPrefixPlaywrightTest extends JProPlaywrightTest {
         waitForRunning(page);
         awaitText("keys", "");
 
-        String href = (String) page.locator(".jpro-id-encoded-link")
-                .evaluate("e => (e.closest('a') || e.querySelector('a')).getAttribute('href')");
-        assertEquals(PREFIX + "/query?next=a%26b&space=x+y", href);
+        assertEquals(PREFIX + "/query?next=a%26b&space=x+y", href("encoded-link"));
 
         page.locator(".jpro-id-encoded-link").click();
         awaitText("keys", "next,space");
@@ -99,6 +110,7 @@ public class PathPrefixPlaywrightTest extends JProPlaywrightTest {
 
         page.goForward();
         awaitText("keys", "next,space");
+        awaitURL(base + "/query?next=a%26b&space=x+y");
 
         page.reload();
         waitForRunning(page);

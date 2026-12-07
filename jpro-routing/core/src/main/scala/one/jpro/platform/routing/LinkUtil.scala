@@ -223,7 +223,7 @@ object LinkUtil {
                |};""".stripMargin
           } else s"${aElem.getName}.onclick = null;"
           webapi.executeScript(
-            s"""${aElem.getName}.href = '${basePath.toBrowser(link).replace(" ", "%20").replace("'", "\\'")}';
+            s"""${aElem.getName}.href = '${basePath.hrefToBrowser(link).replace(" ", "%20").replace("'", "\\'")}';
                |$script
                |""".stripMargin)
         }

@@ -31,6 +31,18 @@ class TestBasePath {
   }
 
   @Test
+  def linkHrefGetsThePrefixOnlyWhenRootAbsolute(): Unit = {
+    assertEquals("/myapp/red?q=a%26b#f", prefixed.hrefToBrowser("/red?q=a%26b#f"))
+    assertEquals("/myapp/", prefixed.hrefToBrowser("/"))
+    // absolute links leave the app, also on the same origin
+    assertEquals("http://host:8080/pricing", prefixed.hrefToBrowser("http://host:8080/pricing"))
+    for (link <- List("./x", "../x", "x", "?q=1", "#top", "https://example.com/a", "mailto:a@b.c", "//cdn.example.com/a.js")) {
+      assertEquals(link, prefixed.hrefToBrowser(link))
+    }
+    assertEquals("/green", BasePath.NoPrefix.hrefToBrowser("/green"))
+  }
+
+  @Test
   def otherLinksStayUnchanged(): Unit = {
     for (link <- List("./x", "../x", "x", "?q=1", "#top", "https://example.com/a", "mailto:a@b.c", "//cdn.example.com/a.js")) {
       assertEquals(link, prefixed.toBrowser(link))

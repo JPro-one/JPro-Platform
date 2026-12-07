@@ -30,13 +30,20 @@ private[routing] final class BasePath private(root: String, val prefix: String) 
     }
   }
 
-  /** A routing URL or root-absolute link to the URL the browser should show: `/green` -> `/myapp/green`. */
+  /** A link to its href: `/green` -> `/myapp/green`. Absolute links leave the app and stay unchanged. */
+  def hrefToBrowser(link: String): String = {
+    if (isEmpty || link == null || !isRootAbsolute(link)) link else prefix + link
+  }
+
+  /** A routing URL to the URL the address bar should show: `https://host/green` -> `/myapp/green`. */
   def toBrowser(url: String): String = {
     if (isEmpty || url == null) url
-    else if (url.startsWith("/") && !url.startsWith("//")) prefix + url
+    else if (isRootAbsolute(url)) prefix + url
     else if (url.startsWith(origin + "/")) prefix + url.substring(origin.length)
     else url // relative, external, mailto:, ...
   }
+
+  private def isRootAbsolute(url: String) = url.startsWith("/") && !url.startsWith("//")
 }
 
 private[routing] object BasePath {
