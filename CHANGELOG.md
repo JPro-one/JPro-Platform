@@ -17,6 +17,12 @@ Requires JPro 2026.5.0 or newer.
 * **jpro-auth:** relative OAuth2 redirect URIs such as `/auth/callback` include the path prefix of a reverse proxy
   and use the scheme the browser uses. Before, `https` was assumed for every host except `localhost`.
 
+#### Changes
+* **JavaScript API:** all modules run JavaScript through `WebAPI.js()` instead of the deprecated `executeScript`
+  methods, which JPro 2026.5.0 replaced.
+* **jpro-webrtc:** when the JavaScript fails, the futures of `createOfferAndSetLocal`, `createAnswerAndSetLocal` and
+  `addStream` now complete exceptionally. Before, they never completed.
+
 #### Bugfixes
 * **jpro-routing:** the browser's forward button works after going back. Before, going back dropped the forward
   history.

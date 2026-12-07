@@ -107,7 +107,7 @@ public class CopyUtil {
                         String script = jsElem.getName() + ".onmousedown = function(event) {"
                                 + "  navigator.clipboard.writeText('" + escapedText + "');"
                                 + "};";
-                        webapi.executeScript(script);
+                        webapi.js().execute(script);
                     }
                 };
                 copyTextProperty.addListener((observable, oldValue, newValue) -> {

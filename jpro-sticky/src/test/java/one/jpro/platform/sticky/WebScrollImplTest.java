@@ -3,6 +3,7 @@ package one.jpro.platform.sticky;
 import com.jpro.webapi.JSVariable;
 import com.jpro.webapi.WebAPI;
 import com.jpro.webapi.WebAPIConsumer;
+import com.jpro.webapi.js.JS;
 import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.geometry.Pos;
@@ -37,7 +38,7 @@ import static org.mockito.ArgumentMatchers.any;
  * and, after its flow subtree leaves the scene and later returns (a route navigate-away / back), it
  * is re-pinned rather than orphaned in plain flow. {@link WebAPI} is stubbed just enough to let
  * install / sync / teardown run: {@code getWebAPI} delivers a mock synchronously and the mock answers
- * the viewport, element, and {@code executeScript} calls the compositor path makes.
+ * the viewport, element, and {@code js().execute} calls the compositor path makes.
  *
  * @author Tobias Horak
  */
@@ -59,6 +60,7 @@ class WebScrollImplTest {
     private static WebAPI stubBrowser(MockedStatic<WebAPI> web) {
         web.when(WebAPI::isBrowser).thenReturn(true);
         final WebAPI api = Mockito.mock(WebAPI.class);
+        Mockito.when(api.js()).thenReturn(Mockito.mock(JS.class));
         final ReadOnlyObjectProperty<Rectangle2D> viewport = new SimpleObjectProperty<>(VIEWPORT);
         Mockito.when(api.browserViewport()).thenReturn(viewport);
         Mockito.when(api.getBrowserViewport()).thenReturn(VIEWPORT);
@@ -196,6 +198,7 @@ class WebScrollImplTest {
             try (MockedStatic<WebAPI> web = Mockito.mockStatic(WebAPI.class)) {
                 web.when(WebAPI::isBrowser).thenReturn(true);
                 final WebAPI api = Mockito.mock(WebAPI.class);
+                Mockito.when(api.js()).thenReturn(Mockito.mock(JS.class));
                 // A mutable viewport so we can simulate a native scroll; getBrowserViewport() reads it live.
                 final SimpleObjectProperty<Rectangle2D> viewport = new SimpleObjectProperty<>(VIEWPORT);
                 Mockito.when(api.browserViewport()).thenReturn(viewport);

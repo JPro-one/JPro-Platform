@@ -79,7 +79,7 @@ trait SessionManager { THIS =>
     if(isExternal(url)) {
       logger.info(s"Opening external link: $url")
       if(WebAPI.isBrowser) {
-        this.asInstanceOf[SessionManagerWeb].webAPI.executeScript(s"""window.location.href = "$url";""")
+        this.asInstanceOf[SessionManagerWeb].webAPI.js().execute(s"""window.location.href = "$url";""")
       } else {
         SessionManager.externalLinkImpl.accept(url)
       }

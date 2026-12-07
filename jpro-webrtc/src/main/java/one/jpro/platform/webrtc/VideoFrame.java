@@ -18,14 +18,14 @@ public class VideoFrame extends HTMLView {
         super("<video autoplay playsinline ></video>");
         this.webAPI = webAPI;
         elem = webAPI.getHTMLViewElement(this);
-        videoElem = webAPI.executeScriptWithVariable(elem.getName()+".firstElementChild");
+        videoElem = webAPI.js().eval(elem.getName()+".firstElementChild");
 
         setPrefSize(100,100);
 
         widthProperty().addListener((observable, oldValue, newValue) ->
-            webAPI.executeScript(videoElem.getName()+".width = "+newValue.intValue()+";"));
+            webAPI.js().execute(videoElem.getName()+".width = "+newValue.intValue()+";"));
         heightProperty().addListener((observable, oldValue, newValue) ->
-            webAPI.executeScript(videoElem.getName()+".height = "+newValue.intValue()+";"));
+            webAPI.js().execute(videoElem.getName()+".height = "+newValue.intValue()+";"));
     }
 
     /** The underlying HTML {@code <video>} element (low-level). */
@@ -36,11 +36,11 @@ public class VideoFrame extends HTMLView {
     /** Displays the given media stream once it is available. */
     public void setStream(MediaStream stream) {
         stream.js().thenAccept(s ->
-            webAPI.executeScript(videoElem.getName()+".srcObject = "+s.getName()+";"));
+            webAPI.js().execute(videoElem.getName()+".srcObject = "+s.getName()+";"));
     }
 
     /** Displays the given (already resolved) media stream. */
     public void setStream(JSVariable stream) {
-        webAPI.executeScript(videoElem.getName()+".srcObject = "+stream.getName()+";");
+        webAPI.js().execute(videoElem.getName()+".srcObject = "+stream.getName()+";");
     }
 }

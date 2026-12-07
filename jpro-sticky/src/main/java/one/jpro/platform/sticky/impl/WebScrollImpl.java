@@ -438,7 +438,7 @@ public final class WebScrollImpl implements ScrollImpl {
                 // the host page owns that transform, so nothing server-side sees it change.
                 "    if(st.hostShift(st.el) !== st.lastHost) st.render(); }, 500);\n" +
                 "})();";
-        webapi.executeScript(js);
+        webapi.js().execute(js);
     }
 
     /**
@@ -492,7 +492,7 @@ public final class WebScrollImpl implements ScrollImpl {
     }
 
     private static void removeStickyStyle(WebAPI webapi, String jsKey) {
-        webapi.executeScript(
+        webapi.js().execute(
                 "(function(){\n" +
                 "  var reg = window.__jproStickyC; if(!reg) return;\n" +
                 "  var st = reg['" + jsKey + "']; if(!st) return;\n" +

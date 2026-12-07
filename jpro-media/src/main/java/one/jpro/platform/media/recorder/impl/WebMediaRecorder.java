@@ -172,7 +172,7 @@ public final class WebMediaRecorder extends BaseMediaRecorder implements WebMedi
     @Override
     public void enable() {
         final var mediaRecorderOptions = new MediaRecorderOptions().mimeType(getMimeType());
-        webAPI.executeScript("""
+        webAPI.js().execute("""
                 $blobsRecorded = []; // stream buffer
                 navigator.mediaDevices.getUserMedia({ video: true, audio: true })
                     .then((stream) => {
@@ -223,14 +223,14 @@ public final class WebMediaRecorder extends BaseMediaRecorder implements WebMedi
     public void start() {
         if (recorderReady) {
             if (getStatus().equals(Status.INACTIVE) || getStatus().equals(Status.READY)) {
-                webAPI.executeScript("""
+                webAPI.js().execute("""
                         $blobsRecorded = []; // clear recorded buffer
                         $mediaRecorder.start(1000); // start recording with a timeslice of 1 second
                         """
                         .replace("$blobsRecorded", blobsRecordedRef)
                         .replace("$mediaRecorder", mediaRecorderRef));
             } else if (getStatus().equals(Status.PAUSED)) {
-                webAPI.executeScript("""
+                webAPI.js().execute("""
                         if ($mediaRecorder.state === "paused") {
                             $mediaRecorder.resume();
                         }
@@ -242,7 +242,7 @@ public final class WebMediaRecorder extends BaseMediaRecorder implements WebMedi
     @Override
     public void pause() {
         if (recorderReady) {
-            webAPI.executeScript("""
+            webAPI.js().execute("""
                     if ($mediaRecorder.state === "recording") {
                         $mediaRecorder.pause();
                     }
@@ -253,14 +253,14 @@ public final class WebMediaRecorder extends BaseMediaRecorder implements WebMedi
     @Override
     public void stop() {
         if (recorderReady) {
-            webAPI.executeScript("""
+            webAPI.js().execute("""
                     $mediaRecorder.stop();
                     """.replace("$mediaRecorder", mediaRecorderRef));
         }
     }
 
     private JSVariable createRecorderVideoElement(String recorderVideoElem) {
-        webAPI.executeScript("""
+        webAPI.js().execute("""
                 $recorderVideoElem = document.createElement("video");
                 $recorderVideoElem.controls = false;
                 $recorderVideoElem.autoplay = true;
