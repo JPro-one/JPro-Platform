@@ -206,7 +206,7 @@ public class HTMLScrollPaneSkin extends SkinBase<ScrollPane> {
         String content = "<div id=\"" + id + "\" style=\"overflow-x: hidden; overflow-y:scroll; \"><jpro-app loader=\"none\" id=\"" + idapp + "\" href=\"jpro/app/" + windowId + "\" fxwidth=\"true\" fxheight=\"true\" nativeScrolling=\"true\" " + attributes + "></jpro-app></div>";
         logger.debug("Setting content to: " + content);
 
-        webapi.executeScript("jpro." + idapp + " = document.getElementById('" + idapp + "');");
+        webapi.js().execute("jpro." + idapp + " = document.getElementById('" + idapp + "');");
         // Remove the cleanuplistener, because it makes a reference to the stage. Or just remove it, when it's closed.
         CleanupDetector.onCleanup(this,
                 new WeakCleanupRunnable(webapi, "console.log('DISPOSING');" +
@@ -216,12 +216,12 @@ public class HTMLScrollPaneSkin extends SkinBase<ScrollPane> {
 
         // Update width and height of the htmlView
         ((Region) getNode()).widthProperty().addListener((p, o, n) ->
-                webapi.executeScript("document.getElementById('" + id + "').style.width = '" + n + "px';"));
-        webapi.executeScript("document.getElementById('" + id + "').style.width = '" + ((Region) getNode()).getWidth() + "px';");
+                webapi.js().execute("document.getElementById('" + id + "').style.width = '" + n + "px';"));
+        webapi.js().execute("document.getElementById('" + id + "').style.width = '" + ((Region) getNode()).getWidth() + "px';");
 
         ((Region) getNode()).heightProperty().addListener((p, o, n) ->
-                webapi.executeScript("document.getElementById('" + id + "').style.height = '" + n + "px';"));
-        webapi.executeScript("document.getElementById('" + id + "').style.height = '" + ((Region) getNode()).getHeight() + "px';");
+                webapi.js().execute("document.getElementById('" + id + "').style.height = '" + n + "px';"));
+        webapi.js().execute("document.getElementById('" + id + "').style.height = '" + ((Region) getNode()).getHeight() + "px';");
 
         htmlView.setContent(content);
     }
@@ -292,7 +292,7 @@ public class HTMLScrollPaneSkin extends SkinBase<ScrollPane> {
         public void run() {
             WebAPI webapi = webAPI.get();
             if (webapi != null) {
-                webapi.executeScript(action);
+                webapi.js().execute(action);
             }
             Platform.runLater(() -> {
                 WebAPI webapi2 = webAPI2.get();

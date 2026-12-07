@@ -210,7 +210,7 @@ public final class WebMediaPlayer extends BaseMediaPlayer implements WebMediaEng
                 @Override
                 protected void invalidated() {
                     if (getStatus() != Status.DISPOSED) {
-                        webAPI.executeScript("""
+                        webAPI.js().execute("""
                                 %s.src = "$source";
                                 """.formatted(playerVideoElement.getName())
                                 .replace("$source", get().source())
@@ -296,7 +296,7 @@ public final class WebMediaPlayer extends BaseMediaPlayer implements WebMediaEng
                 @Override
                 protected void invalidated() {
                     if (getStatus() != Status.DISPOSED) {
-                        webAPI.executeScript("""
+                        webAPI.js().execute("""
                                 %s.autoplay = $autoplay;
                                 """.formatted(playerVideoElement.getName())
                                 .replace("$autoplay", String.valueOf(get())));
@@ -361,7 +361,7 @@ public final class WebMediaPlayer extends BaseMediaPlayer implements WebMediaEng
     public void setVolume(double value) {
         value = clamp(value, 0.0, 1.0);
         if (getStatus() != Status.DISPOSED) {
-            webAPI.executeScript("""
+            webAPI.js().execute("""
                     %s.volume = %s;
                     """.formatted(playerVideoElement.getName(), value));
         }
@@ -402,7 +402,7 @@ public final class WebMediaPlayer extends BaseMediaPlayer implements WebMediaEng
                 @Override
                 protected void invalidated() {
                     if (getStatus() != Status.DISPOSED) {
-                        webAPI.executeScript("""
+                        webAPI.js().execute("""
                                 %s.muted = $muted;
                                 """.formatted(playerVideoElement.getName())
                                 .replace("$muted", String.valueOf(get())));
@@ -434,7 +434,7 @@ public final class WebMediaPlayer extends BaseMediaPlayer implements WebMediaEng
                 protected void invalidated() {
                     if (getStatus() != Status.DISPOSED) {
                         final var rate = clamp(get(), RATE_MIN, RATE_MAX);
-                        webAPI.executeScript("""
+                        webAPI.js().execute("""
                                 %s.playbackRate = $rate;
                                 """.formatted(playerVideoElement.getName())
                                 .replace("$rate", String.valueOf(rate)));
@@ -475,7 +475,7 @@ public final class WebMediaPlayer extends BaseMediaPlayer implements WebMediaEng
                 seek(getStartTime());
             }
 
-            webAPI.executeScript("""
+            webAPI.js().execute("""
                     %s.play();
                     """.formatted(playerVideoElement.getName()));
         }
@@ -484,7 +484,7 @@ public final class WebMediaPlayer extends BaseMediaPlayer implements WebMediaEng
     @Override
     public void pause() {
         if (playerReady && getStatus() != Status.DISPOSED) {
-            webAPI.executeScript("""
+            webAPI.js().execute("""
                     %s.pause();
                     """.formatted(playerVideoElement.getName()));
         }
@@ -493,7 +493,7 @@ public final class WebMediaPlayer extends BaseMediaPlayer implements WebMediaEng
     @Override
     public void stop() {
         if (playerReady && getStatus() != Status.DISPOSED) {
-            webAPI.executeScript("""
+            webAPI.js().execute("""
                     %s.pause();
                     """.formatted(playerVideoElement.getName()));
 
@@ -555,7 +555,7 @@ public final class WebMediaPlayer extends BaseMediaPlayer implements WebMediaEng
                 isEOS = false;
             }
 
-            webAPI.executeScript("""
+            webAPI.js().execute("""
                     %s.currentTime = %s;
                     """.formatted(playerVideoElement.getName(), seekSeconds));
         }
@@ -563,7 +563,7 @@ public final class WebMediaPlayer extends BaseMediaPlayer implements WebMediaEng
 
     private void handleWebEvent(String eventName, String eventHandler, WebCallback webCallback) {
         webAPI.registerJavaFunction(mediaPlayerId + "_" + eventName, webCallback);
-        webAPI.executeScript("""
+        webAPI.js().execute("""
                 let elem = $playerVideoElem;
                 elem.on$eventName = (event) => {
                      $eventHandler
@@ -587,7 +587,7 @@ public final class WebMediaPlayer extends BaseMediaPlayer implements WebMediaEng
     }
 
     private JSVariable createPlayerVideoElement(String videoElement) {
-        webAPI.executeScript("""
+        webAPI.js().execute("""
                 $playerVideoElem = document.createElement("video");
                 $playerVideoElem.controls = false;
                 $playerVideoElem.muted = false;

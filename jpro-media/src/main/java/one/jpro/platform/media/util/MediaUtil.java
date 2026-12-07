@@ -36,7 +36,7 @@ public final class MediaUtil {
             if (!mediaSource.isLocal()) {
                 final WebAPI.JSFile jsFile = mediaSource.jsFile();
                 if (jsFile != null) {
-                    webAPI.executeScript("""
+                    webAPI.js().execute("""
                     let download_link = document.createElement("a");
                     download_link.setAttribute("download", "$fileName.webm");
                     download_link.href = %s;
