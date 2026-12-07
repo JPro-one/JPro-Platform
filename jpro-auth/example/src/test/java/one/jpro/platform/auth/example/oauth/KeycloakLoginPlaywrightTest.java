@@ -5,6 +5,7 @@ import one.jpro.platform.auth.example.oauth.page.LoginPage;
 import one.jpro.platform.playwright.JProInput;
 import one.jpro.platform.playwright.JProPlaywrightTest;
 import one.jpro.platform.playwright.JProWait;
+import one.jpro.platform.playwright.PrefixProxy;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
@@ -36,17 +37,22 @@ public class KeycloakLoginPlaywrightTest extends JProPlaywrightTest {
     private static final String KEYCLOAK_IMAGE = "quay.io/keycloak/keycloak:26.4.0";
     private static final File LOGS_DIR = new File(projectRoot(), "jpro-auth/example/logs");
 
+    private static final String PREFIX = "/myapp";
+
     private static String container;
     private static int keycloakPort;
+    private static PrefixProxy proxy;
 
     @BeforeAll
     static void startKeycloakAndApp() throws Exception {
         keycloakPort = freePort();
+        proxy = new PrefixProxy(PREFIX, PORT);
         container = "jpro-keycloak-test-" + keycloakPort;
         Path realmFile = Files.createTempFile("keycloak-myrealm", ".json");
         try (InputStream realm = KeycloakLoginPlaywrightTest.class.getResourceAsStream("/keycloak/myrealm.json")) {
             String json = new String(realm.readAllBytes(), StandardCharsets.UTF_8)
-                    .replace("${APP_PORT}", String.valueOf(PORT));
+                    .replace("${APP_PORT}", String.valueOf(PORT))
+                    .replace("${PROXY_PORT}", String.valueOf(proxy.port()));
             Files.writeString(realmFile, json);
         }
         // Keycloak runs as another user in the container; on Linux the mount keeps the host permissions.
@@ -73,15 +79,25 @@ public class KeycloakLoginPlaywrightTest extends JProPlaywrightTest {
         try {
             stopAndAssertNoServerErrors(LOGS_DIR, gradleCommand(":jpro-auth:example:jproStop"));
         } finally {
+            if (proxy != null) proxy.close();
             if (container != null) new ProcessBuilder("docker", "rm", "-f", container).inheritIO().start().waitFor();
         }
     }
 
     @Test
     void loginThroughKeycloakShowsTheSignedInUser() {
+        login(BASE_URL);
+    }
+
+    @Test
+    void loginBehindAReverseProxyWithAPathPrefix() {
+        login("http://localhost:" + proxy.port() + PREFIX);
+    }
+
+    private void login(String baseUrl) {
         Page page = newPage();
         try {
-            page.navigate(BASE_URL + LoginPage.KEYCLOAK_PROVIDER_PATH);
+            page.navigate(baseUrl + LoginPage.KEYCLOAK_PROVIDER_PATH);
             waitForRunning(page);
             page.locator(".jpro-id-sign-in-button").click();
 
@@ -90,7 +106,7 @@ public class KeycloakLoginPlaywrightTest extends JProPlaywrightTest {
             page.fill("#password", "test");
             page.click("#kc-login");
 
-            page.waitForURL(BASE_URL + "/**");
+            page.waitForURL(baseUrl + "/**");
             waitForRunning(page);
             JProWait.waitUntil(() -> String.valueOf(JProInput.getText(page, ".jpro-id-signed-in-user"))
                             .contains("test@example.com"),

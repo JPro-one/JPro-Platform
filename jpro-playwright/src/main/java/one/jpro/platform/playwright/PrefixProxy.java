@@ -1,4 +1,4 @@
-package one.jpro.platform.routing;
+package one.jpro.platform.playwright;
 
 import java.io.IOException;
 import java.io.InputStream;

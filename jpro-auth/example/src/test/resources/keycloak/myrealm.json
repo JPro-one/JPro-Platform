@@ -13,10 +13,10 @@
       "secret": "jpro-example-secret",
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": true,
-      "redirectUris": ["http://localhost:${APP_PORT}/*"],
-      "webOrigins": ["http://localhost:${APP_PORT}"],
+      "redirectUris": ["http://localhost:${APP_PORT}/*", "http://localhost:${PROXY_PORT}/*"],
+      "webOrigins": ["http://localhost:${APP_PORT}", "http://localhost:${PROXY_PORT}"],
       "attributes": {
-        "post.logout.redirect.uris": "http://localhost:${APP_PORT}/*",
+        "post.logout.redirect.uris": "http://localhost:${APP_PORT}/*##http://localhost:${PROXY_PORT}/*",
         "pkce.code.challenge.method": "S256"
       }
     }

@@ -5,6 +5,7 @@ import one.jpro.platform.playwright.BrowserErrorCollector;
 import one.jpro.platform.playwright.JProInput;
 import one.jpro.platform.playwright.JProPlaywrightTest;
 import one.jpro.platform.playwright.JProWait;
+import one.jpro.platform.playwright.PrefixProxy;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;

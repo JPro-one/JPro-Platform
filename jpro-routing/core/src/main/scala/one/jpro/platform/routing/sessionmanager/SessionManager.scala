@@ -46,7 +46,10 @@ trait SessionManager { THIS =>
 
   /** Returns the currently shown page, or `null` before the first navigation. */
   @Nullable def getPage(): Page = page
-  /** Returns the URL currently shown, or `null` before the first navigation. */
+  /**
+   * Returns the URL currently shown, or `null` before the first navigation.
+   * It doesn't contain the path prefix of a reverse proxy.
+   */
   @Nullable def getURL(): String = url
 
   /** Navigates back in the history. */
@@ -77,8 +80,8 @@ trait SessionManager { THIS =>
 
   /**
    * Navigates to the given URL. External URLs (starting with "http") leave the
-   * application; other URLs are resolved against the current one and routed,
-   * pushing a new history entry.
+   * application and are opened as written; other URLs are resolved against the
+   * current one and routed, pushing a new history entry.
    */
   def gotoURL(url: String): Response = {
     if(isExternal(url)) {
