@@ -11,6 +11,9 @@ class SessionManagerWeb(val webApp: RouteNode, val webAPI: WebAPI) extends Sessi
 
   private lazy val logger: Logger = LoggerFactory.getLogger(getClass.getName)
 
+  /** The reverse-proxy path prefix the browser sees; routing itself works without it. */
+  private lazy val basePath: BasePath = BasePath.of(webAPI)
+
   val container = new StackPane
   webApp <++ container
 
@@ -68,7 +71,7 @@ class SessionManagerWeb(val webApp: RouteNode, val webAPI: WebAPI) extends Sessi
           //                        |scrollTop: (window.pageYOffset || doc.scrollTop)  - (doc.clientTop || 0)
           //                        |}, null, null);
           //                        |""".stripMargin)
-          webAPI.js().eval(s"""history.pushState(null, null, "${page.url.replace("\"","\\\"")}");""")
+          webAPI.js().eval(s"""history.pushState(null, null, "${basePath.toBrowser(page.url).replace("\"","\\\"")}");""")
         }
         val initialState = if(page.saveScrollPosition) "{saveScroll: true}" else "{saveScroll: false}"
 
@@ -96,7 +99,8 @@ class SessionManagerWeb(val webApp: RouteNode, val webAPI: WebAPI) extends Sessi
   def start(): Response = {
     logger.debug("registering popstate")
     webAPI.registerJavaFunction("popstatejava", (s: String) => {
-      gotoFullEncodedURL(s.drop(1).dropRight(1).replace("\\\"", "\""))
+      // The browser already moved in its history, so pushing would wipe the forward entries.
+      gotoFullEncodedURL(basePath.fromBrowser(s.drop(1).dropRight(1).replace("\\\"", "\"")), pushState = false)
     })
     webAPI.registerJavaFunction("jproGotoURL", (s: String) => {
       gotoURL(s.drop(1).dropRight(1).replace("\\\"", "\""))
@@ -149,6 +153,6 @@ class SessionManagerWeb(val webApp: RouteNode, val webAPI: WebAPI) extends Sessi
         |}
       """.stripMargin)
 
-    gotoFullEncodedURL(webAPI.getBrowserURL, false)
+    gotoFullEncodedURL(basePath.fromBrowser(webAPI.getBrowserURL), false)
   }
 }

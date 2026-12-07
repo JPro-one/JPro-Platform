@@ -20,6 +20,7 @@ public class QueryPlaywrightApp extends RouteApp {
     @Override
     public Route createRoute() {
         return Route.empty()
+                .and(Route.redirect("/", "/query"))
                 .and(Route.get("/query", QueryPlaywrightApp::view));
     }
 
@@ -43,6 +44,12 @@ public class QueryPlaywrightApp extends RouteApp {
         link.setId("encoded-link");
         LinkUtil.setLink(link, "/query?next=a%26b&space=x+y");
         root.getChildren().add(link);
+
+        Label absolute = new Label("absolute link");
+        absolute.setId("absolute-link");
+        String port = request.getPort() > 0 ? ":" + request.getPort() : "";
+        LinkUtil.setLink(absolute, request.getProtocol() + "://" + request.getDomain() + port + "/outside");
+        root.getChildren().add(absolute);
         return Response.node(root);
     }
 }

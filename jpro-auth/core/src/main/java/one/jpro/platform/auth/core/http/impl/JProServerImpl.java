@@ -54,6 +54,14 @@ public class JProServerImpl implements HttpServer {
     }
 
     /**
+     * Returns the server root as the browser sees it, including the path prefix of a reverse proxy.
+     */
+    @Override
+    public String getServerRootURL() {
+        return webAPI.getServerRootURL();
+    }
+
+    /**
      * Returns the URL of the most recently opened browser tab of this instance, so a callback
      * that reconnects to a running instance is seen.
      */

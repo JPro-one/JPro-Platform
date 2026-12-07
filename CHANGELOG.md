@@ -10,6 +10,13 @@ Requires JPro 2026.5.0 or newer.
 * **JPro 2026.5.0:** the Platform uses the new `/jpro/` endpoints. Update your own HTML templates as described in
   the JPro 2026.5.0 changelog: `<jpro-app href="jpro/app/default">` and `${JPRO_ROOT}`-based URLs.
 
+#### Features
+* **jpro-routing:** apps work behind a reverse proxy that serves them under a path prefix, such as
+  `https://example.com/myapp/`. Routes and `Request`s keep prefix-free paths (`/green`), while the address bar and
+  link hrefs keep the prefix (`/myapp/green`).
+* **jpro-auth:** relative OAuth2 redirect URIs such as `/auth/callback` include the path prefix of a reverse proxy
+  and use the scheme the browser uses. Before, `https` was assumed for every host except `localhost`.
+
 #### Changes
 * **JavaScript API:** all modules run JavaScript through `WebAPI.js()` instead of the deprecated `executeScript`
   methods, which JPro 2026.5.0 replaced.
@@ -17,6 +24,8 @@ Requires JPro 2026.5.0 or newer.
   `addStream` now complete exceptionally. Before, they never completed.
 
 #### Bugfixes
+* **jpro-routing:** the browser's forward button works after going back. Before, going back dropped the forward
+  history.
 * **jpro-routing:** image URLs from `AppCrawler` point to `/jpro/app/default/resourcesencoded/`, so they load
   on JPro 2026.5.0.
 * **jpro-html-scrollpane:** the embedded app uses the `jpro/app/` href, so the browser no longer logs a warning
