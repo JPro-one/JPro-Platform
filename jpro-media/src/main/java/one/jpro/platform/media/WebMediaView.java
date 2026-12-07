@@ -72,7 +72,7 @@ public abstract class WebMediaView extends MediaView {
                 @Override
                 protected void invalidated() {
                     if (getMediaEngine() instanceof WebMediaEngine webMediaEngine) {
-                        webAPI.executeScript("""
+                        webAPI.js().execute("""
                                 %s.controls = $controls;
                                 """.formatted(webMediaEngine.getVideoElement().getName())
                                 .replace("$controls", String.valueOf(get())));
@@ -124,11 +124,11 @@ public abstract class WebMediaView extends MediaView {
                     final boolean preserveRatio = get();
                     if (getMediaEngine() instanceof WebMediaEngine webMediaEngine) {
                         if (preserveRatio) {
-                            webAPI.executeScript("""
+                            webAPI.js().execute("""
                                     %s.style.objectFit = 'contain';
                                     """.formatted(webMediaEngine.getVideoElement().getName()));
                         } else {
-                            webAPI.executeScript("""
+                            webAPI.js().execute("""
                                     %s.style.objectFit = 'fill';
                                     """.formatted(webMediaEngine.getVideoElement().getName()));
                         }
@@ -153,11 +153,11 @@ public abstract class WebMediaView extends MediaView {
 
     private void updateVideoElementWidth(WebMediaEngine webMediaEngine) {
         if (getFitWidth() < 0) {
-            webAPI.executeScript("""
+            webAPI.js().execute("""
                     %s.width = "%s";
                     """.formatted(webMediaEngine.getVideoElement().getName(), getWidth()));
         } else {
-            webAPI.executeScript("""
+            webAPI.js().execute("""
                     %s.width = "%s";
                     """.formatted(webMediaEngine.getVideoElement().getName(), getFitWidth()));
         }
@@ -165,11 +165,11 @@ public abstract class WebMediaView extends MediaView {
 
     private void updateVideoElementHeight(WebMediaEngine webMediaEngine) {
         if (getFitHeight() < 0) {
-            webAPI.executeScript("""
+            webAPI.js().execute("""
                     %s.height = "%s";
                     """.formatted(webMediaEngine.getVideoElement().getName(), getHeight()));
         } else {
-            webAPI.executeScript("""
+            webAPI.js().execute("""
                     %s.height = "%s";
                     """.formatted(webMediaEngine.getVideoElement().getName(), getFitHeight()));
         }
@@ -186,7 +186,7 @@ public abstract class WebMediaView extends MediaView {
 
     private void updateViewContainer() {
         if (getScene() != null && getMediaEngine() instanceof WebMediaEngine webMediaEngine) {
-            webAPI.executeScript("""
+            webAPI.js().execute("""
                     // clear all elements
                     while ($mediaContainer.firstChild) {
                         $mediaContainer.removeChild($mediaContainer.firstChild);
@@ -202,7 +202,7 @@ public abstract class WebMediaView extends MediaView {
             updateVideoElementSize(webMediaEngine);
 
             if (webMediaEngine instanceof WebMediaRecorder) {
-                webAPI.executeScript("""
+                webAPI.js().execute("""
                         let videoElement = %s;
                         videoElement.play();
                         """.formatted(webMediaEngine.getVideoElement().getName()));

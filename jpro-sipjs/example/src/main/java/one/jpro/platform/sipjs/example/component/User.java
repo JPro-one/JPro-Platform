@@ -190,7 +190,7 @@ public class User extends VBox {
     public void addVideo(WebAPI webapi, Session session, Pane container) {
         // Add local video
         var localVideoStream = session.getLocalStream();
-        webapi.executeScript("console.log('localVideoStream: ' + "+localVideoStream.getName()+");");
+        webapi.js().execute("console.log('localVideoStream: ' + "+localVideoStream.getName()+");");
         localVideoElement = new VideoFrame(webapi);
         localVideoElement.getStyleClass().add("video-local");
         localVideoElement.setStream(localVideoStream);
@@ -200,7 +200,7 @@ public class User extends VBox {
 
         // Add remote video
         var remoteVideoStream = session.getRemoteStream();
-        webapi.executeScript("console.log('remoteVideoStream: ' + "+remoteVideoStream.getName()+");");
+        webapi.js().execute("console.log('remoteVideoStream: ' + "+remoteVideoStream.getName()+");");
         remoteVideoElement = new VideoFrame(webapi);
         remoteVideoElement.getStyleClass().add("video-remote");
         remoteVideoElement.setStream(remoteVideoStream);

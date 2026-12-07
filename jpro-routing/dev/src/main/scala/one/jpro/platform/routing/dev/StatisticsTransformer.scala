@@ -72,7 +72,7 @@ object StatisticsTransformer {
             val t = t2 - t1
             loadTimeFX := t
             if (WebAPI.isBrowser) {
-              webAPIData.webAPI.executeScriptWithListener("1", r => {
+              webAPIData.webAPI.js().evalString("1").thenAccept(_ => {
                 val t3 = systemTime
                 val t = t3 - t2
                 loadTimeJS := t

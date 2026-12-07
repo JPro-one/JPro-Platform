@@ -57,7 +57,7 @@ class ParallaxView(imgurl: URL) extends StackPane { THIS =>
           *   console.log("nodeY: " + nodeY);
           *
           */
-        webAPI.executeScript(
+        webAPI.js().execute(
           s"""(function() {
             |var update = (function() {
             |   var x = document.getElementById("$id");
