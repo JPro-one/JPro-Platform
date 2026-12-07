@@ -123,7 +123,7 @@ To assert something *didn't* happen (a label stayed empty), don't read once — 
 
 `startServer`/`stopServer` run an arbitrary command, so they're build-tool agnostic; the run fails on any server-side error.
 
-- `startServer(logsDir, command...)` runs `command` from the project root, clears `logsDir`, and blocks until `/status/alive` returns 200. `PORT` comes from `-Djpro.test.port` or a free port in 9100–9200; `BASE_URL` derives from it.
+- `startServer(logsDir, command...)` runs `command` from the project root, clears `logsDir`, and blocks until `/jpro/status/alive` returns 200. `PORT` comes from `-Djpro.test.port` or a free port in 9100–9200; `BASE_URL` derives from it.
 - `stopAndAssertNoServerErrors(logsDir, command...)` stops it, dumps the logs (visible on CI even on failure), then fails if any log line looks like an exception (`ServerLogAssertions`).
 
 `gradleCommand(":my-app:jproStart")` builds `./gradlew :my-app:jproStart -Pjpro.test.port=<PORT>`. The app's Gradle module wires the port to the JPro plugin:
@@ -213,7 +213,7 @@ Mistakes that compile fine and then fail without pointing at the cause — scan 
 - **Asserting right after acting** → reads the stale value. Poll with `awaitText(...)`.
 - **No `jpro.mirrorCSSToDOM = true`** → every selector matches nothing (it's off by default). Add it to `jpro.conf`.
 - **Selecting by `#textfield` or `#jpro-textfield`** → matches nothing. Use `.jpro-id-textfield`.
-- **No `jpro/html/defaultpage`** → routes return a static-file 404 ("Couldn't get resource for: 'jpro/html/…'") and the app never boots. Add `src/main/resources/jpro/html/defaultpage` with a `<jpro-app href="/app/default" .../>` (see the `example` module).
+- **No `jpro/html/defaultpage`** → routes return a static-file 404 ("Couldn't get resource for: 'jpro/html/…'") and the app never boots. Add `src/main/resources/jpro/html/defaultpage` with a `<jpro-app href="jpro/app/default" .../>` (see the `example` module).
 - **Expecting `onAction`/`TextFormatter` per keystroke** → they fire on Enter (JavaFX commit). Call `JProInput.commit(page)` first.
 - **Interacting before `waitForRunning(page)`** → events land on a half-loaded app and are lost.
 - **Wrong `logsDir`** → "No 'Server started' marker found" on a clean run. Point it at the served module's `logs/`.

@@ -1,8 +1,23 @@
 # Changelog
 
-## 0.8.x
+## 0.9.x
 
-### 0.8.3 (unreleased)
+### 0.9.0 (unreleased)
+
+Requires JPro 2026.5.0 or newer.
+
+#### Breaking changes
+* **JPro 2026.5.0:** the Platform uses the new `/jpro/` endpoints. Update your own HTML templates as described in
+  the JPro 2026.5.0 changelog: `<jpro-app href="jpro/app/default">` and `${JPRO_ROOT}`-based URLs.
+
+#### Bugfixes
+* **jpro-routing:** image URLs from `AppCrawler` point to `/jpro/app/default/resourcesencoded/`, so they load
+  on JPro 2026.5.0.
+* **jpro-html-scrollpane:** the embedded app uses the `jpro/app/` href, so the browser no longer logs a warning
+  about the old `/app/` path.
+* **jpro-playwright:** `startServer` waits for `/jpro/status/alive`.
+
+## 0.8.x
 
 ### 0.8.2 (November 27, 2026)
 
