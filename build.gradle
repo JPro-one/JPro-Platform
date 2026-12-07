@@ -208,7 +208,7 @@ configure(subprojects.findAll { it.name != 'example' }) {
     }
 }
 
-configure([project("jpro-auth:core"), project("jpro-auth:routing"), project("jpro-dynamic-css"),
+def publishedProjects = [project("jpro-auth:core"), project("jpro-auth:routing"), project("jpro-dynamic-css"),
            project("jpro-file"), project("jpro-flexbox"), project("jpro-css-grid"), project("jpro-image-manager"),
            project("jpro-mdfx"),
            project("jpro-media"), project("jpro-scenegraph"), project("jpro-session"), project("jpro-sipjs"),
@@ -216,11 +216,12 @@ configure([project("jpro-auth:core"), project("jpro-auth:routing"), project("jpr
            project("jpro-sticky"),
            project("jpro-routing:core"),
            project("jpro-routing:dev"), project("jpro-routing:popup"), project("jpro-webrtc"),
-           project("jpro-youtube"), rootProject]) {
+           project("jpro-youtube"), rootProject]
+
+configure(publishedProjects) {
     apply plugin: 'java'
     apply plugin: 'maven-publish'
     apply plugin: 'signing'
-    apply plugin: 'tech.yanand.maven-central-publish'
 
     // Check if the parent of the current project is a subproject
     def isParentASubproject = project.parent != null && project.parent != rootProject
@@ -310,6 +311,10 @@ configure([project("jpro-auth:core"), project("jpro-auth:routing"), project("jpr
                 withSourcesJar()
                 withJavadocJar()
             }
+            // the fonts javadoc bundles since Java 23 add 4 MB to every javadoc jar
+            if (JavaVersion.current() >= JavaVersion.VERSION_23) {
+                tasks.withType(Javadoc).configureEach { options.addBooleanOption('-no-fonts', true) }
+            }
         }
 
         repositories {
@@ -321,9 +326,12 @@ configure([project("jpro-auth:core"), project("jpro-auth:routing"), project("jpr
                     password System.getenv("SANDEC_ARTIFACTORY_PASSWORD")
                 }
             }
-            maven {
-                name = 'centralBundle'
-                url = layout.buildDirectory.dir('publish-bundle')
+            if (project != rootProject) {
+                // into the directory the root project zips, so a release is a single upload to Maven Central
+                maven {
+                    name = 'centralBundle'
+                    url = rootProject.layout.buildDirectory.dir('repos/bundles')
+                }
             }
         }
     }
@@ -341,9 +349,18 @@ configure([project("jpro-auth:core"), project("jpro-auth:routing"), project("jpr
         }
     }
 
-    mavenCentral {
-        repoDir = layout.buildDirectory.dir('publish-bundle')
-        authToken = System.getenv("MAVEN_CENTRAL_AUTH_TOKEN")
-        publishingType = System.getenv("MAVEN_CENTRAL_PUBLISHING_TYPE") ?: 'AUTOMATIC'
-    }
+}
+
+apply plugin: 'tech.yanand.maven-central-publish'
+
+mavenCentral {
+    authToken = System.getenv("MAVEN_CENTRAL_AUTH_TOKEN")
+    publishingType = System.getenv("MAVEN_CENTRAL_PUBLISHING_TYPE") ?: 'AUTOMATIC'
+}
+
+// The plugin zips the root project's build/repos/bundles and uploads that zip.
+def bundleTasks = (publishedProjects - rootProject).collect { it.tasks.named('publishAllPublicationsToCentralBundleRepository') }
+tasks.named('zipBundleForUpload') { dependsOn bundleTasks }
+publishedProjects.each { p ->
+    p.tasks.withType(PublishToMavenRepository).configureEach { mustRunAfter rootProject.tasks.named('deleteBundleRepo') }
 }
