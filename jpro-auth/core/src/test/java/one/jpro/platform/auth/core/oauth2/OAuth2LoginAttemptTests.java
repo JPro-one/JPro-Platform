@@ -1,6 +1,7 @@
 package one.jpro.platform.auth.core.oauth2;
 
 import one.jpro.platform.auth.core.authentication.User;
+import one.jpro.platform.auth.core.http.HttpServer;
 import one.jpro.platform.auth.core.utils.AuthUtils;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -145,6 +146,36 @@ public class OAuth2LoginAttemptTests {
                 .setRedirectUri("/callback").setScopes(List.of("email"))));
         String redirectUri = java.net.URLDecoder.decode(url.get("redirect_uri"), java.nio.charset.StandardCharsets.UTF_8);
         assertTrue(redirectUri.matches("http://(localhost|127\\.0\\.0\\.1):\\d+/callback"), redirectUri);
+    }
+
+    private String redirectUriBehind(String serverRoot, boolean useLoopbackIpAddress) {
+        HttpServer server = org.mockito.Mockito.mock(HttpServer.class);
+        org.mockito.Mockito.when(server.getServerRootURL()).thenReturn(serverRoot);
+        try (var http = org.mockito.Mockito.mockStatic(HttpServer.class)) {
+            http.when(() -> HttpServer.create(null)).thenReturn(server);
+            OAuth2AuthenticationProvider behindProxy = new OAuth2AuthenticationProvider(null, new OAuth2Options()
+                    .setSite("http://idp.invalid").setClientId("clientId").setAuthorizationPath("/auth")
+                    .setUseLoopbackIpAddress(useLoopbackIpAddress));
+            Map<String, String> url = query(behindProxy.authorizationUrl(new OAuth2Credentials()
+                    .setRedirectUri("/auth/callback").setScopes(List.of("email"))));
+            return java.net.URLDecoder.decode(url.get("redirect_uri"), StandardCharsets.UTF_8);
+        }
+    }
+
+    @Test
+    void relativeRedirectUriKeepsTheReverseProxyPrefix() {
+        assertEquals("https://example.com/myapp/auth/callback", redirectUriBehind("https://example.com/myapp", false));
+        assertEquals("http://192.168.1.5:8080/auth/callback", redirectUriBehind("http://192.168.1.5:8080", false));
+    }
+
+    @Test
+    void loopbackAddressReplacesOnlyTheLocalhostHost() {
+        String loopback = java.net.InetAddress.getLoopbackAddress().getHostAddress();
+        assertEquals("http://" + loopback + ":8080/myapp/auth/callback",
+                redirectUriBehind("http://localhost:8080/myapp", true));
+        assertEquals("http://" + loopback + "/auth/callback", redirectUriBehind("http://localhost", true));
+        assertEquals("https://localhost.example.com/auth/callback",
+                redirectUriBehind("https://localhost.example.com", true));
     }
 
     @Test
