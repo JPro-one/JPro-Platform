@@ -7,7 +7,8 @@
 set -e
 cd "$(dirname "$0")"
 REALM_FILE="$(mktemp)"
-sed 's/${APP_PORT}/8080/g' ../src/test/resources/keycloak/myrealm.json > "$REALM_FILE"
+# PROXY_PORT is the reverse proxy of the Playwright test; by hand, put one on 8081.
+sed -e 's/${APP_PORT}/8080/g' -e 's/${PROXY_PORT}/8081/g' ../src/test/resources/keycloak/myrealm.json > "$REALM_FILE"
 # Keycloak runs as another user in the container; on Linux the mount keeps the host permissions.
 chmod 644 "$REALM_FILE"
 docker rm -f jpro-keycloak >/dev/null 2>&1 || true

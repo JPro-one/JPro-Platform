@@ -111,7 +111,7 @@ trait SessionManager { THIS =>
         assert(response != null, s"Response for $url2 was null")
         this.url = url2
         replaceState = replace
-        gotoURL(url2, response, pushState)
+        try gotoURL(url2, response, pushState) finally replaceState = false
       })
     } catch {
       case ex: Exception =>

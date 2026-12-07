@@ -29,8 +29,8 @@ Requires JPro 2026.5.0 or newer.
 #### Bugfixes
 * **jpro-routing:** the browser's forward button works after going back. Before, going back dropped the forward
   history.
-* **jpro-routing:** a redirect on the first load, or after going back or forward, replaces the current history
-  entry. Before, it added one, so the back button returned to the redirecting URL and was redirected again. On
+* **jpro-routing:** a redirect on the first load, after going back or forward, or after `gotoURL(url, false)`
+  replaces the current history entry. Before, it added one, so the back button returned to the redirecting URL and was redirected again. On
   the desktop, `goBack()` onto a redirecting page keeps the forward history.
 * **jpro-routing:** image URLs from `AppCrawler` point to `/jpro/app/default/resourcesencoded/`, so they load
   on JPro 2026.5.0.

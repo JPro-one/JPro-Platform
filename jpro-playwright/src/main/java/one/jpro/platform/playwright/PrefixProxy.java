@@ -21,8 +21,6 @@ import java.util.concurrent.Executors;
  * {@code X-Forwarded-Host}/{@code X-Forwarded-For}, and tunnels WebSocket upgrades
  * transparently (raw byte splice after the 101).
  *
- * <p>Copied from jpro's {@code test-playwright} ({@code one.jpro.test.playwright.PrefixProxy}).
- *
  * <p>Deliberately carries no prefix information to the backend — the point of the tests
  * using it is that JPro works behind a path prefix with zero configuration.
  */
