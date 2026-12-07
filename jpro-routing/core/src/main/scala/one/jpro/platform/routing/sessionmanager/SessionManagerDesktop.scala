@@ -30,7 +30,7 @@ class SessionManagerDesktop(val webApp: RouteNode) extends SessionManager { THIS
     x match {
       case Redirect(url) =>
         logger.debug(s"redirect: ${_url} -> $url")
-        redirect(url, _url)
+        redirect(url, _url, pushState)
       case page: Page =>
         redirectCounter = 0
         val oldView = this.page
@@ -58,6 +58,8 @@ class SessionManagerDesktop(val webApp: RouteNode) extends SessionManager { THIS
           if(historyCurrent != null) {
             historyBackward = historyCurrent :: historyBackward
           }
+          historyCurrent = HistoryEntry(url, page.title)
+        } else if(replaceState) {
           historyCurrent = HistoryEntry(url, page.title)
         }
         Response.page(page)

@@ -60,7 +60,8 @@ public class PathPrefixPlaywrightTest extends JProPlaywrightTest {
     }
 
     private void awaitURL(String expected) {
-        JProWait.waitForValue(expected, () -> page.url());
+        // page.url() is cached and only refreshed by other browser calls
+        JProWait.waitForValue(expected, () -> page.evaluate("location.href"));
     }
 
     private String href(String id) {
@@ -82,6 +83,39 @@ public class PathPrefixPlaywrightTest extends JProPlaywrightTest {
         waitForRunning(page);
         awaitText("path", "/query");
         awaitURL(base + "/query");
+    }
+
+    @Test
+    void redirectOnTheFirstLoadAddsNoHistoryEntry() {
+        page.navigate(base + "/query");
+        waitForRunning(page);
+        awaitText("path", "/query");
+        Object withoutRedirect = page.evaluate("history.length");
+
+        Page redirected = newPage();
+        try {
+            redirected.navigate(base + "/");
+            waitForRunning(redirected);
+            JProWait.waitForValue(base + "/query", () -> redirected.evaluate("location.href"));
+            assertEquals(withoutRedirect, redirected.evaluate("history.length"));
+        } finally {
+            redirected.context().close();
+        }
+    }
+
+    @Test
+    void goingBackOntoARedirectKeepsTheForwardHistory() {
+        page.navigate(base + "/query");
+        waitForRunning(page);
+        awaitText("keys", "");
+        page.evaluate("p => { history.pushState(null, null, p + '/'); history.pushState(null, null, p + '/query?next=z'); }", PREFIX);
+
+        page.goBack();
+        awaitURL(base + "/query");
+
+        page.goForward();
+        awaitURL(base + "/query?next=z");
+        awaitText("keys", "next");
     }
 
     @Test

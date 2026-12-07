@@ -45,7 +45,7 @@ class SessionManagerWeb(val webApp: RouteNode, val webAPI: WebAPI) extends Sessi
           this.asInstanceOf[SessionManagerWeb].webAPI.js().eval(s"""window.location.href = "$url";""")
           Response.fromResult(x)
         } else {
-          redirect(url, _url)
+          redirect(url, _url, pushState)
         }
       case page: Page =>
         redirectCounter = 0
@@ -72,6 +72,8 @@ class SessionManagerWeb(val webApp: RouteNode, val webAPI: WebAPI) extends Sessi
           //                        |}, null, null);
           //                        |""".stripMargin)
           webAPI.js().eval(s"""history.pushState(null, null, "${basePath.toBrowser(page.url).replace("\"","\\\"")}");""")
+        } else if(replaceState) {
+          webAPI.js().eval(s"""history.replaceState(null, null, "${basePath.toBrowser(page.url).replace("\"","\\\"")}");""")
         }
         val initialState = if(page.saveScrollPosition) "{saveScroll: true}" else "{saveScroll: false}"
 
