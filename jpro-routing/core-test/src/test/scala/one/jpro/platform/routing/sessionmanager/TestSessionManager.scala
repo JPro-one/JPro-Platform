@@ -2,7 +2,8 @@ package one.jpro.platform.routing.sessionmanager
 
 import javafx.scene.control.Label
 import javafx.scene.layout.StackPane
-import one.jpro.platform.routing.{Transformers, Response, Route, RouteApp}
+import one.jpro.platform.routing.{Page, Response, ResponseResult, Route, RouteApp, Transformers}
+import simplefx.experimental.FXFuture
 import org.junit.jupiter.api.{BeforeAll, Test}
 import simplefx.core._
 import simplefx.util.Predef.intercept
@@ -72,6 +73,55 @@ class TestSessionManager {
       assert(sm.historyCurrent.path == "/login", sm.historyCurrent)
       assert(sm.historyBackward.map(_.path) == List("/"), sm.historyBackward)
       assert(sm.historyForward.map(_.path) == List("/next"), sm.historyForward)
+    }
+  }
+
+  @Test
+  def aNavigationThatFinishesAfterANewerOneIsIgnored(): Unit = {
+    val slow = new java.util.concurrent.CompletableFuture[ResponseResult]()
+    val route = Route.empty()
+      .and(Route.get("/", r => Response.node(new Label("Home"))))
+      .and(Route.get("/slow", r => Response.fromFutureResult(FXFuture.fromJava(slow))))
+      .and(Route.get("/fast", r => Response.node(new Label("Fast"))))
+
+    val app = new RouteApp {
+      override def createRoute(): Route = route
+    }
+    val stage = inFX(new javafx.stage.Stage())
+    inFX(app.startFuture(stage)).future.await
+    val sm = app.getSessionManager()
+    val slowResponse = inFX(sm.gotoURL("/slow"))
+    inFX(sm.gotoURL("/fast").future).await
+    inFX(slow.complete(Page.fromNode(new Label("Slow"))))
+    inFX(slowResponse.future).await
+    inFX {
+      assert(sm.getURL() == "/fast", sm.getURL())
+      assert(sm.historyCurrent.path == "/fast", sm.historyCurrent)
+      assert(sm.historyBackward.map(_.path) == List("/"), sm.historyBackward)
+    }
+  }
+
+  @Test
+  def navigationsStartedOneAfterTheOtherAreBothShown(): Unit = {
+    val route = Route.empty()
+      .and(Route.get("/", r => Response.node(new Label("Home"))))
+      .and(Route.get("/list", r => Response.node(new Label("List"))))
+      .and(Route.get("/list/1", r => Response.node(new Label("Entry"))))
+
+    val app = new RouteApp {
+      override def createRoute(): Route = route
+    }
+    val stage = inFX(new javafx.stage.Stage())
+    inFX(app.startFuture(stage)).future.await
+    val sm = app.getSessionManager()
+    val last = inFX {
+      sm.gotoURL("/list")
+      sm.gotoURL("/list/1")
+    }
+    inFX(last.future).await
+    inFX {
+      assert(sm.getURL() == "/list/1", sm.getURL())
+      assert(sm.historyBackward.map(_.path) == List("/list", "/"), sm.historyBackward)
     }
   }
 
