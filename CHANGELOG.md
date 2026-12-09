@@ -32,6 +32,8 @@ Requires JPro 2026.5.0 or newer.
 * **jpro-routing:** a redirect on the first load, after going back or forward, or after `gotoURL(url, false)`
   replaces the current history entry. Before, it added one, so the back button returned to the redirecting URL and was redirected again. On
   the desktop, `goBack()` onto a redirecting page keeps the forward history.
+* **jpro-routing:** when a navigation finishes after a newer one was started, its result is ignored. Before, a slow
+  page could replace the page the user navigated to in the meantime.
 * **jpro-routing:** image URLs from `AppCrawler` point to `/jpro/app/default/resourcesencoded/`, so they load
   on JPro 2026.5.0.
 * **jpro-html-scrollpane:** the embedded app uses the `jpro/app/` href, so the browser no longer logs a warning

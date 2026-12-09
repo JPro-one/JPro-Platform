@@ -99,8 +99,12 @@ trait SessionManager { THIS =>
   /** Navigates to the given URL, optionally without pushing a new history entry. */
   def gotoURL(url: String, pushState: Boolean = true): Response = navigate(url, pushState, replace = false)
 
+  private var lastNavigation = 0
+
   private def navigate(url: String, pushState: Boolean, replace: Boolean): Response = {
     val url2 = SessionManager.mergeURLs(THIS.url, url)
+    lastNavigation += 1
+    val navigation = lastNavigation
     try {
       logger.debug(s"goto: $url2")
       val request = getRequest(url2)
@@ -109,9 +113,14 @@ trait SessionManager { THIS =>
       }
       Response.fromFuture(newView.future.map { response =>
         assert(response != null, s"Response for $url2 was null")
-        this.url = url2
-        replaceState = replace
-        try gotoURL(url2, response, pushState) finally replaceState = false
+        if(navigation != lastNavigation) {
+          logger.debug(s"Ignoring the result for $url2, a newer navigation was started")
+          Response.fromResult(response)
+        } else {
+          this.url = url2
+          replaceState = replace
+          try gotoURL(url2, response, pushState) finally replaceState = false
+        }
       })
     } catch {
       case ex: Exception =>
