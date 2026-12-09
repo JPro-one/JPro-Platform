@@ -90,14 +90,38 @@ class TestSessionManager {
     val stage = inFX(new javafx.stage.Stage())
     inFX(app.startFuture(stage)).future.await
     val sm = app.getSessionManager()
-    inFX(sm.gotoURL("/slow"))
+    val slowResponse = inFX(sm.gotoURL("/slow"))
     inFX(sm.gotoURL("/fast").future).await
     inFX(slow.complete(Page.fromNode(new Label("Slow"))))
-    Thread.sleep(300) // the late result arrives asynchronously
+    inFX(slowResponse.future).await
     inFX {
       assert(sm.getURL() == "/fast", sm.getURL())
       assert(sm.historyCurrent.path == "/fast", sm.historyCurrent)
       assert(sm.historyBackward.map(_.path) == List("/"), sm.historyBackward)
+    }
+  }
+
+  @Test
+  def navigationsStartedOneAfterTheOtherAreBothShown(): Unit = {
+    val route = Route.empty()
+      .and(Route.get("/", r => Response.node(new Label("Home"))))
+      .and(Route.get("/list", r => Response.node(new Label("List"))))
+      .and(Route.get("/list/1", r => Response.node(new Label("Entry"))))
+
+    val app = new RouteApp {
+      override def createRoute(): Route = route
+    }
+    val stage = inFX(new javafx.stage.Stage())
+    inFX(app.startFuture(stage)).future.await
+    val sm = app.getSessionManager()
+    val last = inFX {
+      sm.gotoURL("/list")
+      sm.gotoURL("/list/1")
+    }
+    inFX(last.future).await
+    inFX {
+      assert(sm.getURL() == "/list/1", sm.getURL())
+      assert(sm.historyBackward.map(_.path) == List("/list", "/"), sm.historyBackward)
     }
   }
 
