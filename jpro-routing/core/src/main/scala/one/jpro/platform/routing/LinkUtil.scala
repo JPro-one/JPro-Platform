@@ -48,6 +48,8 @@ object LinkUtil {
   /**
    * Makes the node a link to the given URL. Internal URLs (starting with "/", "./"
    * or "../") navigate within the application; other URLs leave it.
+   * Behind a reverse proxy with a path prefix, "/" is the root of the application;
+   * absolute URLs ("https://...") are used as written.
    */
   def setLink(node: Node, url: String): Unit = {
     setLink(node,url,None)

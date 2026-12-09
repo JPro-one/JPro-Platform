@@ -141,6 +141,17 @@ For Maven or anything else, pass your own command (include `-Djpro.test.port`):
 startServer(LOGS, "mvn", "-pl", "my-app", "jpro:run", "-Djpro.test.port=" + PORT);
 ```
 
+## Testing behind a reverse proxy
+
+`PrefixProxy` serves the JPro server under a path prefix, the way `location /myapp/ { proxy_pass http://backend/; }` does in nginx, including the WebSocket. Use it to check that an app works when it is not mounted at the domain root.
+
+```java
+try (PrefixProxy proxy = new PrefixProxy("/myapp", PORT)) {
+    page.navigate("http://localhost:" + proxy.port() + "/myapp/");
+    waitForRunning(page);
+}
+```
+
 ## Catching browser-side errors
 
 `BrowserErrorCollector` turns silent JS failures into test failures. Construct it right after the page; it records `console.error`, uncaught exceptions, and network failures.
@@ -219,4 +230,5 @@ Mistakes that compile fine and then fail without pointing at the cause — scan 
 - **Wrong `logsDir`** → "No 'Server started' marker found" on a clean run. Point it at the served module's `logs/`.
 - **Browser not installed** → launch fails at startup with an `IllegalStateException`. Run the `installPlaywright` task once (with the same `-Djpro.test.browser`).
 - **Test task reported UP-TO-DATE** → the tests silently don't run. Add `outputs.upToDateWhen { false }` (see above).
+- **Polling `page.url()`** → never sees a URL the app sets through the history API, because the value is cached until another browser call. Poll `page.evaluate("location.href")`.
 - **`page.waitForTimeout(...)` then a single read** → flaky on slow machines, slow on fast ones. Use `JProWait`.

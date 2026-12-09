@@ -47,6 +47,35 @@ class TestSessionManager {
   }
 
   @Test
+  def goingBackOntoARedirectKeepsTheForwardHistory(): Unit = {
+    var locked = false
+    val route = Route.empty()
+      .and(Route.get("/", r => Response.node(new Label("Home"))))
+      .and(Route.get("/login", r => Response.node(new Label("Login"))))
+      .and(Route.get("/protected", r => if(locked) Response.redirect("/login") else Response.node(new Label("Protected"))))
+      .and(Route.get("/next", r => Response.node(new Label("Next"))))
+
+    val app = new RouteApp {
+      override def createRoute(): Route = route
+    }
+    val stage = inFX(new javafx.stage.Stage())
+    inFX(app.startFuture(stage)).future.await
+    val sm = app.getSessionManager()
+    inFX(sm.gotoURL("/protected").future).await
+    inFX(sm.gotoURL("/next").future).await
+    locked = true
+    inFX(sm.goBack())
+    val deadline = System.currentTimeMillis() + 5000
+    while(inFX(sm.getURL()) != "/login" && System.currentTimeMillis() < deadline) Thread.sleep(20)
+    inFX {
+      assert(sm.getURL() == "/login", sm.getURL())
+      assert(sm.historyCurrent.path == "/login", sm.historyCurrent)
+      assert(sm.historyBackward.map(_.path) == List("/"), sm.historyBackward)
+      assert(sm.historyForward.map(_.path) == List("/next"), sm.historyForward)
+    }
+  }
+
+  @Test
   def testPageCreatedOnce(): Unit = {
     var i = 0
     val route = Route.empty()

@@ -1,4 +1,4 @@
-package one.jpro.platform.routing;
+package one.jpro.platform.playwright;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -20,8 +20,6 @@ import java.util.concurrent.Executors;
  * {@code /myapp} to {@code /myapp/}, strips the prefix from the request path, sets
  * {@code X-Forwarded-Host}/{@code X-Forwarded-For}, and tunnels WebSocket upgrades
  * transparently (raw byte splice after the 101).
- *
- * <p>Copied from jpro's {@code test-playwright} ({@code one.jpro.test.playwright.PrefixProxy}).
  *
  * <p>Deliberately carries no prefix information to the backend — the point of the tests
  * using it is that JPro works behind a path prefix with zero configuration.

@@ -176,6 +176,20 @@ This improves the performance and user experience and ensures the same behavior 
 Currently, it's required to set a resource called `jpro/html/defaultpage` in the resources -
 checkout our sample project: https://github.com/JPro-one/jpro-routing-sample
 
+### Running behind a reverse proxy with a path prefix
+With JPro 2026.5.0 or newer, an app can be served under a path prefix, such as `https://example.com/myapp/`,
+without configuration. Routing works without the prefix:
+
+* Routes and `Request`s see the path `/green`, while the browser shows `/myapp/green`.
+* A link or `gotoURL` to `/green` stays inside the app; the browser gets `/myapp/green`.
+* A link, `gotoURL` or redirect to an absolute URL such as `https://example.com/green` is used as written and
+  leaves the app. This is how to link to pages of the same domain outside the prefix.
+* `SessionManager.getURL()` and `Request` contain the host but not the prefix, so pass their path, not the
+  full URL, when navigating.
+* OAuth2 redirect URIs must be relative, such as `/auth/callback`.
+* For the sitemap, pass the base URL with the prefix, such as
+  `SitemapGenerator.createSitemap("https://example.com/myapp", report)`.
+
 
 
 ### Pages

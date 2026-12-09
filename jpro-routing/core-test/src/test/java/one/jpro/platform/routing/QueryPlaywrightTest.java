@@ -50,6 +50,11 @@ public class QueryPlaywrightTest extends JProPlaywrightTest {
         JProWait.waitForValue(expected, () -> JProInput.getText(page, ".jpro-id-" + id));
     }
 
+    private void awaitURL(String expected) {
+        // page.url() is cached and only refreshed by other browser calls
+        JProWait.waitForValue(expected, () -> page.evaluate("location.href"));
+    }
+
     @Test
     void initialUrlQueryIsDecoded() {
         page.navigate(BASE_URL + "/query?code=4%2F0AX%3D&scope=openid+email%20profile&flag&state=ab%3D%3D&u=%C3%BC");
@@ -61,6 +66,21 @@ public class QueryPlaywrightTest extends JProPlaywrightTest {
         awaitText("param-flag", "[]");
         awaitText("param-state", "[ab==]");
         awaitText("param-u", "[ü]");
+    }
+
+    @Test
+    void goingBackOntoARedirectKeepsTheForwardHistory() {
+        page.navigate(BASE_URL + "/query");
+        waitForRunning(page);
+        awaitText("keys", "");
+        page.evaluate("history.pushState(null, null, '/'); history.pushState(null, null, '/query?next=z');");
+
+        page.goBack();
+        awaitURL(BASE_URL + "/query");
+
+        page.goForward();
+        awaitURL(BASE_URL + "/query?next=z");
+        awaitText("keys", "next");
     }
 
     @Test

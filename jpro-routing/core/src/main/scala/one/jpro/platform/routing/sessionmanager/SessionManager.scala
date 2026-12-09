@@ -46,7 +46,10 @@ trait SessionManager { THIS =>
 
   /** Returns the currently shown page, or `null` before the first navigation. */
   @Nullable def getPage(): Page = page
-  /** Returns the URL currently shown, or `null` before the first navigation. */
+  /**
+   * Returns the URL currently shown, or `null` before the first navigation.
+   * It doesn't contain the path prefix of a reverse proxy.
+   */
   @Nullable def getURL(): String = url
 
   /** Navigates back in the history. */
@@ -56,7 +59,11 @@ trait SessionManager { THIS =>
   def isExternal(x: String): Boolean = x.startsWith("http")
 
   var redirectCounter = 0
-  def redirect(to: String, from: String): Response = {
+  // true while showing the target of a redirect that replaces the current history entry
+  protected var replaceState = false
+  def redirect(to: String, from: String): Response = redirect(to, from, pushState = true)
+  /** Follows a redirect. If the navigation pushed no history entry (first load, back, forward), the target replaces the current one. */
+  def redirect(to: String, from: String, pushState: Boolean): Response = {
     redirectCounter += 1
     if(redirectCounter > MAX_REDIRECTS) {
       logger.error(s"Too many redirects (more than 10). Last redirect was from $from to $to")
@@ -67,13 +74,14 @@ trait SessionManager { THIS =>
     } else {
       logger.info(s"Redirecting from $from to $to")
     }
-    gotoURL(to)
+    if(pushState || isExternal(to)) gotoURL(to)
+    else navigate(to, pushState = false, replace = true)
   }
 
   /**
    * Navigates to the given URL. External URLs (starting with "http") leave the
-   * application; other URLs are resolved against the current one and routed,
-   * pushing a new history entry.
+   * application and are opened as written; other URLs are resolved against the
+   * current one and routed, pushing a new history entry.
    */
   def gotoURL(url: String): Response = {
     if(isExternal(url)) {
@@ -89,7 +97,9 @@ trait SessionManager { THIS =>
     }
   }
   /** Navigates to the given URL, optionally without pushing a new history entry. */
-  def gotoURL(url: String, pushState: Boolean = true): Response = {
+  def gotoURL(url: String, pushState: Boolean = true): Response = navigate(url, pushState, replace = false)
+
+  private def navigate(url: String, pushState: Boolean, replace: Boolean): Response = {
     val url2 = SessionManager.mergeURLs(THIS.url, url)
     try {
       logger.debug(s"goto: $url2")
@@ -100,7 +110,8 @@ trait SessionManager { THIS =>
       Response.fromFuture(newView.future.map { response =>
         assert(response != null, s"Response for $url2 was null")
         this.url = url2
-        gotoURL(url2, response, pushState)
+        replaceState = replace
+        try gotoURL(url2, response, pushState) finally replaceState = false
       })
     } catch {
       case ex: Exception =>
