@@ -2,7 +2,7 @@
 
 ## 0.9.x
 
-### 0.9.0 (unreleased)
+### 0.9.0 (December 9, 2026)
 
 Requires JPro 2026.5.0 or newer.
 
@@ -11,31 +11,24 @@ Requires JPro 2026.5.0 or newer.
   the JPro 2026.5.0 changelog: `<jpro-app href="jpro/app/default">` and `${JPRO_ROOT}`-based URLs.
 
 #### Features
-* **jpro-routing:** apps work behind a reverse proxy that serves them under a path prefix, such as
-  `https://example.com/myapp/`. Routes and `Request`s keep prefix-free paths (`/green`), while the address bar and
-  link hrefs keep the prefix (`/myapp/green`). Absolute URLs such as `https://example.com/green` are used as
-  written and leave the app. See "Running behind a reverse proxy with a path prefix" in the jpro-routing README.
-* **jpro-auth:** relative OAuth2 redirect URIs such as `/auth/callback` include the path prefix of a reverse proxy
-  and use the scheme the browser uses. Before, `https` was assumed for every host except `localhost`.
+* **jpro-routing:** apps work behind a reverse proxy with a path prefix, such as `https://example.com/myapp/`.
+  Routes and links keep using `/green`; the browser shows `/myapp/green`. See "Running behind a reverse proxy
+  with a path prefix" in the jpro-routing README.
+* **jpro-auth:** relative OAuth2 redirect URIs such as `/auth/callback` include the path prefix and use the
+  browser's scheme. Before, `https` was assumed for every host except `localhost`.
 * **jpro-playwright:** `PrefixProxy` serves the JPro server under a path prefix, to test an app behind a reverse
   proxy.
 
 #### Changes
-* **JavaScript API:** all modules run JavaScript through `WebAPI.js()` instead of the deprecated `executeScript`
-  methods, which JPro 2026.5.0 replaced.
 * **jpro-webrtc:** when the JavaScript fails, the futures of `createOfferAndSetLocal`, `createAnswerAndSetLocal` and
-  `addStream` now complete exceptionally. Before, they never completed.
+  `addStream` complete exceptionally. Before, they never completed.
 
 #### Bugfixes
-* **jpro-routing:** the browser's forward button works after going back. Before, going back dropped the forward
-  history.
-* **jpro-routing:** a redirect on the first load, after going back or forward, or after `gotoURL(url, false)`
-  replaces the current history entry. Before, it added one, so the back button returned to the redirecting URL and was redirected again. On
-  the desktop, `goBack()` onto a redirecting page keeps the forward history.
-* **jpro-routing:** image URLs from `AppCrawler` point to `/jpro/app/default/resourcesencoded/`, so they load
-  on JPro 2026.5.0.
-* **jpro-html-scrollpane:** the embedded app uses the `jpro/app/` href, so the browser no longer logs a warning
-  about the old `/app/` path.
+* **jpro-routing:** the forward button works after going back. Before, going back dropped the forward history.
+* **jpro-routing:** a redirect on the first load, or after going back or forward, replaces the current history
+  entry. Before, it added one, so the back button led to the redirecting URL again.
+* **jpro-routing:** image URLs from `AppCrawler` load on JPro 2026.5.0.
+* **jpro-html-scrollpane:** the browser no longer logs a warning about the old `/app/` path.
 * **jpro-playwright:** `startServer` waits for `/jpro/status/alive`.
 
 ## 0.8.x
