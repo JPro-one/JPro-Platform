@@ -116,7 +116,7 @@ jobs:
           ./gradlew javadoc
 
       - name: Publish SNAPSHOT to Sandec Artifactory
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && runner.os == 'Linux'
+        if: github.repository_owner == 'JPro-one' && github.ref == 'refs/heads/main' && github.event_name == 'push' && runner.os == 'Linux'
         run: ./publishSandecArtifactory.sh --snapshot-only
         env:
           SANDEC_ARTIFACTORY_USERNAME: ${{ secrets.SANDEC_ARTIFACTORY_USERNAME }}
