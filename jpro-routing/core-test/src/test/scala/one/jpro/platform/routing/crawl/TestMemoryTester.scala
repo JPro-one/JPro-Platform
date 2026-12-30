@@ -5,7 +5,7 @@ import javafx.scene.control.Label
 import one.jpro.platform.routing.crawl.TestUtils.{LeakStage, Page1, Page2}
 import one.jpro.platform.routing.{Request, Response, Route, RouteNode}
 import org.junit.jupiter.api.{BeforeAll, Test}
-import simplefx.cores.default.inFX
+import simplefx.core.inFX
 import simplefx.util.Predef.intercept
 
 object TestMemoryTester {
@@ -69,6 +69,17 @@ class TestMemoryTester {
   @Test
   def textFlowLeakTest(): Unit =
     crawlAndCheck(routeWithLeaf(() => new javafx.scene.text.TextFlow(new javafx.scene.text.Text("hello world"))))
+
+  @Test
+  def handlersRunOnFXThread(): Unit = {
+    def route = Route.get("/", r => {
+      val label = new Label()
+      one.jpro.platform.routing.LinkUtil.setLink(label, "/", "desc")
+      Response.node(new javafx.scene.layout.StackPane(label))
+    })
+    val result = AppCrawler.crawlRoute("http://localhost", () => route)
+    MemoryTester.testForLeaks(result, () => route)
+  }
 
   @Test
   def simpleFailingTest3(): Unit = {

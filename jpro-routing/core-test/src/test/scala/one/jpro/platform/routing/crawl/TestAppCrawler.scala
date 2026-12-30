@@ -10,7 +10,7 @@ import simplefx.all
 import org.junit.jupiter.api.{BeforeAll, Test}
 import simplefx.util.Predef.intercept
 
-import scala.collection.JavaConverters.asScalaBufferConverter
+import scala.jdk.CollectionConverters._
 
 object TestAppCrawler {
   @BeforeAll
@@ -72,7 +72,7 @@ class TestAppCrawler {
       override def title: String = ""
       override def description: String = ""
       val content: all.Node = new ListView[String] {
-        items = (List(1,2,3,4,5,6,7,8,9,10).map(_.toString): List[String])
+        this.items = (List(1,2,3,4,5,6,7,8,9,10).map(_.toString): List[String])
         class MyListCell extends ListCell[String] { listCell =>
           listCell.setGraphic(new Label("123") {
             listCell.itemProperty().addListener((p,o,n) => {
@@ -80,7 +80,7 @@ class TestAppCrawler {
             })
           })
         }
-        cellFactory = (v: ListView[String]) => new MyListCell
+        this.cellFactory = (v: ListView[String]) => new MyListCell
       }
     }
     val r = AppCrawler.crawlPage(page)
@@ -109,7 +109,7 @@ class TestAppCrawler {
       override def title: String = ""
       override def description: String = ""
       val content: Node = new Region() {
-        style = "-fx-background-image: url('/testfiles/test.jpg');"
+        this.style = "-fx-background-image: url('/testfiles/test.jpg');"
       }
     }
     val r = AppCrawler.crawlRoute("http://localhost", () =>

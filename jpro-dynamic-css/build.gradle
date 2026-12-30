@@ -15,8 +15,15 @@ buildscript {
 apply plugin: 'de.sandec.simplefx'
 
 dependencies {
-    api "SANDEC:simplefx-extended_2.13:$SIMPLEFX_VERSION"
-    api "org.scala-lang:scala-library:2.13.18"
+    api "SANDEC:simplefx-extended_3:$SIMPLEFX_VERSION"
+}
+
+test {
+    // ModulePathTest starts the jar on the module path
+    def modulePath = files(jar, configurations.runtimeClasspath,
+            configurations.testRuntimeClasspath.filter { it.name.startsWith('javafx-') })
+    inputs.files(modulePath)
+    doFirst { systemProperty 'test.modulePath', modulePath.asPath }
 }
 
 publishing {

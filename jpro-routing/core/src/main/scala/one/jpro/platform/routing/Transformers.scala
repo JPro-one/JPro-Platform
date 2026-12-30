@@ -7,7 +7,7 @@ import simplefx.all
 import simplefx.all._
 import simplefx.core._
 import simplefx.experimental._
-import scala.collection.JavaConverters._
+import scala.jdk.CollectionConverters._
 import java.util.function.Function
 import java.util.function.BiFunction
 
@@ -28,10 +28,10 @@ object Transformers {
   def stylesheets(sheets: ObservableList[String]): Transformer = new StylesheetsTransformer(sheets)
 
   /** Convenience overload for a fixed (non-reactive) list of stylesheets. */
-  def stylesheets(sheets: String*): Transformer = new StylesheetsTransformer(FXCollections.observableArrayList(sheets: _*))
+  def stylesheets(sheets: String*): Transformer = new StylesheetsTransformer(FXCollections.observableArrayList(sheets*))
 
   /** Java-friendly array overload. */
-  def stylesheets(sheets: Array[String]): Transformer = new StylesheetsTransformer(FXCollections.observableArrayList(sheets: _*))
+  def stylesheets(sheets: Array[String]): Transformer = new StylesheetsTransformer(FXCollections.observableArrayList(sheets*))
 
   /**
    * Scala-only by-name overload using simplefx reactive binding. The
@@ -46,7 +46,7 @@ object Transformers {
    */
   def stylesheets(expression: => List[String]): Transformer = {
     val list = FXCollections.observableArrayList[String]()
-    @Bind var listB = list.toBindable
+    @Bind var listB = list.toBindable.v
     listB <-- expression
     new StylesheetsTransformer(list)
   }
@@ -64,10 +64,10 @@ object Transformers {
   def styleClasses(classes: ObservableList[String]): Transformer = new StyleClassTransformer(classes)
 
   /** Convenience overload for a fixed (non-reactive) list of style classes. */
-  def styleClasses(classes: String*): Transformer = new StyleClassTransformer(FXCollections.observableArrayList(classes: _*))
+  def styleClasses(classes: String*): Transformer = new StyleClassTransformer(FXCollections.observableArrayList(classes*))
 
   /** Java-friendly array overload. */
-  def styleClasses(classes: Array[String]): Transformer = new StyleClassTransformer(FXCollections.observableArrayList(classes: _*))
+  def styleClasses(classes: Array[String]): Transformer = new StyleClassTransformer(FXCollections.observableArrayList(classes*))
 
   /**
    * Scala-only by-name overload using simplefx reactive binding. Mirror of
@@ -75,7 +75,7 @@ object Transformers {
    */
   def styleClasses(expression: => List[String]): Transformer = {
     val list = FXCollections.observableArrayList[String]()
-    @Bind var listB = list.toBindable
+    @Bind var listB = list.toBindable.v
     listB <-- expression
     new StyleClassTransformer(list)
   }

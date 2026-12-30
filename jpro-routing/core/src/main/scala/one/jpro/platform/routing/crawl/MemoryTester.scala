@@ -36,7 +36,7 @@ object MemoryTester {
           if(page.isInstanceOf[Page]) {
             checker2.assertCollectable(inFX(page.asInstanceOf[Page].realContent))
           }
-          routeNode.getSessionManager().gotoURL("/").future.await
+          inFX(routeNode.getSessionManager().gotoURL("/")).future.await
         })
         inFX(routeNode.scene.window.asInstanceOf[Stage].close())
         checker1.assertCollectable(routeNode)
@@ -62,7 +62,7 @@ object MemoryTester {
             assert(page == routeNode.getSessionManager().getPage(), "The page must be the same as in the session manager")
             inFX(routeNode.scene.root.applyCss())
           }
-          routeNode.getSessionManager().gotoURL("/").future.await
+          inFX(routeNode.getSessionManager().gotoURL("/")).future.await
         })
         inFX(routeNode.scene.window.asInstanceOf[Stage].close())
         checker1.assertCollectable(routeNode)

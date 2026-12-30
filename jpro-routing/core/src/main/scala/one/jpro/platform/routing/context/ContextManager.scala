@@ -2,13 +2,12 @@ package one.jpro.platform.routing.context
 
 import simplefx.core._
 import simplefx.all._
-import simplefx.util.Predef.extension
 import javafx.css.Styleable
 
 class ContextManager[A] {
 
-  @extension class ExtWithSession(x: Node) {
-    @Bind private[context] var context: A = null
+  @extension implicit class ExtWithSession(x: Node) {
+    @Bind private[context] var context: A = null.asInstanceOf[A]
 
     private def printDebugInfo(): Unit = {
       println(" - ")

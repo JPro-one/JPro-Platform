@@ -14,7 +14,7 @@ import javafx.scene.layout.StackPane
 class StylesheetsTransformer(sheets: ObservableList[String]) extends ContainerTransformer {
 
   /** Convenience constructor for fixed (non-reactive) stylesheet lists. */
-  def this(sheets: String*) = this(FXCollections.observableArrayList(sheets: _*))
+  def this(sheets: String*) = this(FXCollections.observableArrayList(sheets*))
 
   override def createNode(): Node = new StylesheetsTransformerContainer(sheets)
 
@@ -36,7 +36,7 @@ private final class StylesheetsTransformerContainer(source: ObservableList[Strin
   getStylesheets.setAll(source)
 
   private val sourceListener: ListChangeListener[String] =
-    (_: ListChangeListener.Change[_ <: String]) => getStylesheets.setAll(source)
+    (_: ListChangeListener.Change[? <: String]) => getStylesheets.setAll(source)
 
   source.addListener(new WeakListChangeListener[String](sourceListener))
 }

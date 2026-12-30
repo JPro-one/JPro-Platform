@@ -94,7 +94,7 @@ object ContainerTransformer {
    * @throws IllegalArgumentException at first use if the supplier produces
    *         an object that is not a `javafx.scene.Node`.
    */
-  def fromContainer(supplier: java.util.function.Supplier[_ <: Container]): ContainerTransformer =
+  def fromContainer(supplier: java.util.function.Supplier[? <: Container]): ContainerTransformer =
     new ContainerTransformer {
       override def createNode(): Node = supplier.get() match {
         case n: Node => n
@@ -115,7 +115,7 @@ object ContainerTransformer {
    * [[ReactiveContainer]] (simplefx `@Bind` vars). The simplefx-flavoured
    * counterpart of [[fromContainer]].
    */
-  def fromReactiveContainer(supplier: java.util.function.Supplier[_ <: ReactiveContainer]): ContainerTransformer =
+  def fromReactiveContainer(supplier: java.util.function.Supplier[? <: ReactiveContainer]): ContainerTransformer =
     new ContainerTransformer {
       override def createNode(): Node = supplier.get().asInstanceOf[Node]
       override def setContent(c: Node, x: Node): Unit =

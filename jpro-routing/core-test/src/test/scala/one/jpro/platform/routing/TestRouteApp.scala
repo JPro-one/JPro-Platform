@@ -10,7 +10,7 @@ import scala.concurrent.Await
 object TestRouteApp {
     @BeforeAll
     def setup(): Unit = {
-        Await.result(simplefx.cores.initializeCore(), (second))
+        Await.result(simplefx.core.initializeCore(), (second))
     }
 }
 class TestRouteApp {

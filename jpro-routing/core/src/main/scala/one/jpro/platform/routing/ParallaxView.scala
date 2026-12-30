@@ -20,19 +20,19 @@ class ParallaxView(imgurl: URL) extends StackPane { THIS =>
 
   if(!WebAPI.isBrowser) {
     this <++ new ImageView(image) {
-      fitWH       <-- (THIS.width, 0)
-      clip        <-- new Rectangle { this.wh <-- THIS.wh }
-      preserveRatio = true
-      managed       = false
+      this.fitWH       <-- (THIS.width, 0)
+      this.clip        <-- new Rectangle { this.wh <-- THIS.wh }
+      this.preserveRatio = true
+      this.managed       = false
     }
   }
 
   if(WebAPI.isBrowser) updated {
-    onceWhen(scene != null) --> {
+    onceWhen(this.scene != null) --> {
       webAPI = WebAPI.getWebAPI(this.scene)
 
       this <++ new SVGView {
-        @Bind var content: String = contentProperty().toBindable
+        @Bind var content: String = contentProperty().toBindable.v
 
         content <-- {
           s"""<defs>

@@ -14,7 +14,7 @@ class RouteNode(stage: Stage, route: Route) extends StackPane { THIS =>
     this(stage, Route.empty())
   }
 
-  styleClass ::= "jpro-web-app"
+  this.styleClass ::= "jpro-web-app"
   private[routing] var sessionManager: SessionManager = null
 
   def getSessionManager(): SessionManager = sessionManager

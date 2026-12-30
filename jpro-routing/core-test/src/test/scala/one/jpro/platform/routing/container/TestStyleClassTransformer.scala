@@ -11,12 +11,12 @@ import simplefx.core._
 import simplefx.experimental._
 
 import scala.concurrent.Await
-import scala.collection.JavaConverters._
+import scala.jdk.CollectionConverters._
 
 object TestStyleClassTransformer {
   @BeforeAll
   def setup(): Unit = {
-    Await.result(simplefx.cores.initializeCore(), (second))
+    Await.result(simplefx.core.initializeCore(), (second))
   }
 }
 

@@ -6,7 +6,7 @@ import javafx.scene.layout.StackPane
 import one.jpro.platform.routing.crawl.TestUtils.{LeakStage, Page1, Page2}
 import one.jpro.platform.routing.{Request, Response, Route, RouteNode}
 import org.junit.jupiter.api.{BeforeAll, Test}
-import simplefx.cores.default.inFX
+import simplefx.core.inFX
 import simplefx.util.Predef.intercept
 
 
@@ -36,6 +36,17 @@ class TestSizeTester {
         setMinWidth(10)
         setMaxWidth(2000)
       }})))
+    val result = AppCrawler.crawlRoute("http://localhost", () => route)
+    SizeTester.testSize(10,2000,result, () => route)
+  }
+
+  @Test
+  def handlersRunOnFXThread(): Unit = {
+    def route = Route.get("/", r => {
+      val label = new Label()
+      one.jpro.platform.routing.LinkUtil.setLink(label, "/", "desc")
+      Response.node(new StackPane(label))
+    })
     val result = AppCrawler.crawlRoute("http://localhost", () => route)
     SizeTester.testSize(10,2000,result, () => route)
   }

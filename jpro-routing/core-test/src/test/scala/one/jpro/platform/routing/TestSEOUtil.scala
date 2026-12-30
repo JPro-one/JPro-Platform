@@ -3,7 +3,7 @@ package one.jpro.platform.routing
 import javafx.application.Platform
 import javafx.scene.control.Label
 import org.junit.jupiter.api.{BeforeAll, Test}
-import simplefx.cores.default.inFX
+import simplefx.core.inFX
 
 import java.util.concurrent.CountDownLatch
 

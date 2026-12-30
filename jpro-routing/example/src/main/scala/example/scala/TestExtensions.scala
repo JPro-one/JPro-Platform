@@ -15,7 +15,7 @@ import one.jpro.platform.routing.extensions.linkheader.LinkHeaderTransformer
 import one.jpro.platform.routing.sessionmanager.SessionManager
 
 class TestExtensionsApp(stage: Stage) extends RouteNode(stage) {
-  stylesheets <++ "/one/jpro/platform/routing/extensions/linkheader/css/linkheader.css"
+  this.stylesheets <++ "/one/jpro/platform/routing/extensions/linkheader/css/linkheader.css"
   
   setRoute(
     Route.empty() /* StartRoute? */
@@ -29,15 +29,15 @@ class TestExtensionsApp(stage: Stage) extends RouteNode(stage) {
 }
 
 
-object TestExtensions extends App
-@SimpleFXApp class TestExtensions {
+object TestExtensions extends SimpleFXAppLauncher(classOf[TestExtensions])
+class TestExtensions extends SimpleFXAppApplication(new SimpleFXApp(_) {
   val app = new TestExtensionsApp(stage)
   if(WebAPI.isBrowser) {
-    root = app
+    this.root = app
   } else {
-    scene = new Scene(app, 1400,800)
+    this.scene = new Scene(app, 1400,800)
   }
   app.start(SessionManager.getDefault(app,stage))
-}
+})
 
 

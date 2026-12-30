@@ -54,7 +54,7 @@ case class Request (
   def getQueryParameterOrElse(key: String, default: String): String = queryParameters.getOrElse(key, default)
 
   private lazy val immutableJavaMap: JMap[String, String] = {
-    import scala.collection.JavaConverters._
+    import scala.jdk.CollectionConverters._
     queryParameters.asJava
   }
   /** Returns all query parameters as an immutable {@link java.util.Map}. */
