@@ -399,6 +399,8 @@ class DesktopScrollImplTest {
                 FxTestSupport.onFx(() -> holderRef[0].getChildren().setAll(new VBox()));
                 // Let the deferred detach check run.
                 FxTestSupport.onFx(() -> { });
+                // The pulse releases the removed page; on a slow machine it can come seconds later.
+                FxTestSupport.awaitPulse();
 
                 checker.setAsReferenced(spRef[0]);
                 checker.assertCollectable(pageRef[0]);
