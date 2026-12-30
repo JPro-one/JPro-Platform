@@ -521,9 +521,9 @@ public class MediaPlayerTests {
         log.debug("Set playback rate to -1.0 while playing");
         mediaPlayer.setRate(-1.0); // less than 0.0, is clamp to 0.0
 
-        log.debug("Check new playback rate and current rate in playing state...");
+        log.debug("Wait until the rate 0.0 pauses the playback...");
+        WaitForAsyncUtils.waitFor(10, TimeUnit.SECONDS, mediaPlayer.currentRateProperty().isEqualTo(0.0, 0.0));
         assertThat(mediaPlayer.getRate()).isEqualTo(-1.0);
-        assertThat(mediaPlayer.getCurrentRate()).isEqualTo(4.0);
         log.debug("Checks passed");
 
         clickPauseButton(robot);
