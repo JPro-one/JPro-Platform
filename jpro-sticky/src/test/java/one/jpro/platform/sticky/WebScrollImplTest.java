@@ -17,10 +17,16 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
+
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -171,9 +177,13 @@ class WebScrollImplTest {
                 root.setAlignment(Pos.TOP_LEFT);
                 new Scene(root, 400, 600);
 
-                // Pin BEFORE the first layout, as an app does when it wires sticky during scene
-                // construction: the node's bounds are still zero here, so the reservation cannot read them.
+                // a window-less scene gets no pulses, so the pin mounts right away only on a clean layout.
+                // twice, because a Label asks for another layout during its first one. pinning before the
+                // first layout is covered with a shown stage below.
+                layout(root);
+                layout(root);
                 Scroll.setStickyPosition(header, Side.TOP, 0);
+                assertTrue(inOverlay(header), "the sticky header should be mounted into the overlay");
                 // pump several passes, as a running app's pulses would, so any deferred re-sync settles.
                 for (int i = 0; i < 5; i++) layout(root);
 
@@ -223,6 +233,9 @@ class WebScrollImplTest {
                 StackPane root = new StackPane(content);
                 root.setAlignment(Pos.TOP_LEFT); // keep the flow top at scene y = 0, so scrolling drives the pin
                 new Scene(root, 400, 600);
+                // twice: a Label asks for another layout during its first one, and a pin mounts right away
+                // only on a clean layout (a window-less scene gets no pulse to mount it on).
+                layout(root);
                 layout(root);
 
                 // STICKY, browser, no ScrollPane ancestor -> WebScrollImpl (the reparenting path with a stuck sink).
@@ -244,5 +257,153 @@ class WebScrollImplTest {
         FxTestSupport.onFx(() ->
                 assertFalse(Scroll.isStuck(nodeRef[0]),
                         "a node whose route left the scene is not pinned; its stuck state must reset to false"));
+    }
+
+    // ---------------------------------------------------------------------
+    // A sticky node pinned before its first layout (a page being built on navigation) must reach the
+    // overlay already sized and placed at its flow slot, and stay there while the placeholder takes
+    // over. Mounting it first and placing it a pulse later left one rendered frame with the node at
+    // the overlay origin: the header flashed in the top left corner on every navigation.
+    // ---------------------------------------------------------------------
+
+    /** The page used by the stage tests: a 30px row, the 40px header, then rows. Shorter than the scene. */
+    private static VBox pageWithHeaderAt30(Label header) {
+        header.setPrefHeight(40);
+        header.setMaxWidth(Double.MAX_VALUE);
+        Region spacer = new Region();
+        spacer.setPrefHeight(30);
+        VBox content = new VBox(spacer, header);
+        // shorter than the scene: an over-full VBox shrinks its children, which moves the flow slot.
+        for (int i = 0; i < 5; i++) {
+            Region row = new Region();
+            row.setPrefHeight(50);
+            content.getChildren().add(row);
+        }
+        return content;
+    }
+
+    /** Shows {@code scene} in a stage, so it gets pulses. */
+    private static Stage show(Scene scene) {
+        Stage stage = new Stage();
+        stage.setScene(scene);
+        stage.show();
+        return stage;
+    }
+
+    @Test
+    void webStickyPinnedBeforeLayoutIsPlacedInTheSamePulseItMounts() throws InterruptedException {
+        final Stage[] stageRef = new Stage[1];
+        final MockedStatic<?>[] webRef = new MockedStatic<?>[1];
+        // per pulse in which the header sits in the overlay:
+        // [width, sceneX, sceneY, flowWidth, placeholderHeight, nextRowY].
+        final List<double[]> pulses = new CopyOnWriteArrayList<>();
+        final CountDownLatch settled = new CountDownLatch(4);
+        try {
+            FxTestSupport.onFx(() -> {
+                // the WebAPI stub must outlive this action, so pulses after it still see the browser.
+                MockedStatic<WebAPI> web = Mockito.mockStatic(WebAPI.class);
+                webRef[0] = web;
+                stubBrowser(web);
+
+                Label header = new Label("HEADER");
+                VBox content = pageWithHeaderAt30(header);
+                Region nextRow = (Region) content.getChildren().get(2);
+                StackPane root = new StackPane(content);
+                root.setAlignment(Pos.TOP_LEFT);
+                Scene scene = new Scene(root, 400, 600);
+
+                // pinned before any layout, as a page built on navigation does.
+                Scroll.setStickyPosition(header, Side.TOP, 0);
+
+                // registered after the pin, so it runs after the pin's own post-layout listener: it sees
+                // the state each pulse renders.
+                scene.addPostLayoutPulseListener(() -> {
+                    if (inOverlay(header)) {
+                        pulses.add(new double[]{header.getWidth(),
+                                header.localToScene(0, 0).getX(), header.localToScene(0, 0).getY(),
+                                content.getWidth(), ((Region) content.getChildren().get(1)).getHeight(),
+                                nextRow.localToScene(0, 0).getY()});
+                        settled.countDown();
+                    }
+                });
+                stageRef[0] = show(scene);
+            });
+            // keep pulses with a layout pass coming, so the pulses after the mount are recorded too.
+            for (int i = 0; i < 20 && settled.getCount() > 0; i++) {
+                FxTestSupport.onFx(() -> {
+                    javafx.application.Platform.requestNextPulse();
+                    ((Region) stageRef[0].getScene().getRoot()).requestLayout();
+                });
+                Thread.sleep(50);
+            }
+
+            assertTrue(settled.await(5, TimeUnit.SECONDS),
+                    "the sticky header should be mounted into the overlay and stay there over several pulses");
+            for (int i = 0; i < pulses.size(); i++) {
+                final double[] p = pulses.get(i);
+                final String when = i == 0 ? "in the pulse it mounts" : "in pulse " + (i + 1) + " after the mount";
+                assertEquals(p[3], p[0], 0.5, when + ", the header must have its flow width");
+                assertEquals(0, p[1], 0.5, when + ", the header must sit at its flow x");
+                assertEquals(30, p[2], 0.5, when + ", the header must sit at its flow y");
+                if (i > 0) {
+                    // the placeholder gets its first layout in the pulse after the mount.
+                    assertEquals(40, p[4], 0.5, when + ", the placeholder must reserve the header height");
+                    assertEquals(70, p[5], 0.5, when + ", the content below must start under the header");
+                }
+            }
+        } finally {
+            FxTestSupport.onFx(() -> {
+                if (stageRef[0] != null) {
+                    stageRef[0].close();
+                }
+                if (webRef[0] != null) {
+                    webRef[0].close();
+                }
+            });
+        }
+    }
+
+    @Test
+    void webStickyClearedBeforeItsFirstLayoutIsNeverMounted() throws InterruptedException {
+        final Stage[] stageRef = new Stage[1];
+        final MockedStatic<?>[] webRef = new MockedStatic<?>[1];
+        final Label[] headerRef = new Label[1];
+        try {
+            FxTestSupport.onFx(() -> {
+                MockedStatic<WebAPI> web = Mockito.mockStatic(WebAPI.class);
+                webRef[0] = web;
+                stubBrowser(web);
+
+                Label header = new Label("HEADER");
+                StackPane root = new StackPane(pageWithHeaderAt30(header));
+                root.setAlignment(Pos.TOP_LEFT);
+                Scene scene = new Scene(root, 400, 600);
+
+                // pinned and cleared again before any layout: the pending mount must be cancelled.
+                Scroll.setStickyPosition(header, Side.TOP, 0);
+                Scroll.clearScrollPosition(header);
+                headerRef[0] = header;
+                stageRef[0] = show(scene);
+            });
+            // let a few pulses run.
+            for (int i = 0; i < 5; i++) {
+                FxTestSupport.onFx(() -> javafx.application.Platform.requestNextPulse());
+                Thread.sleep(50);
+            }
+            FxTestSupport.onFx(() -> {
+                assertFalse(inOverlay(headerRef[0]), "a pin cleared before its first layout must never mount");
+                assertEquals(30, headerRef[0].localToScene(0, 0).getY(), 0.5,
+                        "the cleared header must stay in its flow slot");
+            });
+        } finally {
+            FxTestSupport.onFx(() -> {
+                if (stageRef[0] != null) {
+                    stageRef[0].close();
+                }
+                if (webRef[0] != null) {
+                    webRef[0].close();
+                }
+            });
+        }
     }
 }

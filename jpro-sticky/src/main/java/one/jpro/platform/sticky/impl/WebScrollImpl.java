@@ -2,12 +2,15 @@ package one.jpro.platform.sticky.impl;
 
 import com.jpro.webapi.JSVariable;
 import com.jpro.webapi.WebAPI;
+import javafx.application.Platform;
 import javafx.beans.InvalidationListener;
+import javafx.beans.value.ChangeListener;
 import javafx.geometry.Point2D;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import one.jpro.jmemorybuddy.CleanupDetector;
@@ -103,6 +106,15 @@ public final class WebScrollImpl implements ScrollImpl {
 
     // reactive plumbing: one listener re-syncs geometry on any relevant change
     private final InvalidationListener relayout = obs -> sync();
+    /** The node's flow position and width, measured just before the mount. {@link #sync()} uses them
+     *  until the placeholder has been laid out, so the first pin is placed in the same pulse. */
+    private Point2D mountFlowTopLeft;
+    private double mountFlowW;
+    /** The scene whose post-layout pulse the pending mount waits on, {@code null} when none is pending. */
+    private Scene pendingScene;
+    private Runnable pendingMount;
+    private ChangeListener<Scene> pendingSceneWatch;
+
     /** Signature of the last emitted rule; {@code null} until the first install. */
     private String lastSig;
     private boolean torndown = false;
@@ -134,7 +146,86 @@ public final class WebScrollImpl implements ScrollImpl {
             return;
         }
         this.webapi = webapi;
-        attach();
+        if (position == ScrollPosition.FIXED) {
+            // FIXED reserves no flow slot, so mounting it right away shifts nothing. it does not need
+            // the flow geometry either, except for a NATURAL x, which the next sync corrects.
+            attach();
+        } else {
+            attachAfterLayout();
+        }
+    }
+
+    /**
+     * Mounts the STICKY node at the end of the first layout pass in which it has its flow geometry.
+     * <p>
+     * This callback usually fires while the page is being built, before any layout. Mounting then
+     * leaves the node in the overlay with no size and no position until the placeholder gets laid
+     * out a pulse later, and the browser shows that frame: the node at the overlay origin. A
+     * post-layout pulse listener runs after the layout pass and before the pulse is rendered, so the
+     * node is measured in its flow slot, mounted and placed in one pulse.
+     */
+    private void attachAfterLayout() {
+        final Scene scene = node.getScene();
+        if (scene == null) {
+            onDetach.run();
+            return;
+        }
+        if (isLaidOut()) {
+            attach(); // already laid out in its flow slot, so it can be measured and placed right away.
+            return;
+        }
+        pendingScene = scene;
+        final Runnable[] self = new Runnable[1];
+        self[0] = () -> {
+            // the scene runs its listeners from a snapshot, so a listener cancelled earlier in the same
+            // pulse still runs once.
+            if (pendingMount != self[0] || torndown || node.getLayoutBounds().getWidth() <= 0) {
+                return; // cancelled, or not laid out yet: wait for the next layout pass.
+            }
+            cancelPendingMount();
+            attach();
+        };
+        pendingMount = self[0];
+        // a scene change hands the node back to the dispatcher, which re-pins it once it is in a scene
+        // again. that runs on the next turn, so a pin and a route change in the same turn settle first.
+        pendingSceneWatch = (obs, old, s) -> {
+            cancelPendingMount();
+            Platform.runLater(() -> {
+                if (!torndown) {
+                    onDetach.run();
+                }
+            });
+        };
+        scene.addPostLayoutPulseListener(pendingMount);
+        node.sceneProperty().addListener(pendingSceneWatch);
+        Platform.requestNextPulse();
+    }
+
+    /**
+     * Whether the node has been laid out in its current flow slot: it has a size, and neither it nor
+     * any ancestor waits for a layout pass. A node that just returned to the page keeps its old size
+     * and position until then.
+     */
+    private boolean isLaidOut() {
+        if (node.getLayoutBounds().getWidth() <= 0) {
+            return false;
+        }
+        for (Node n = node; n != null; n = n.getParent()) {
+            if (n instanceof Parent && ((Parent) n).isNeedsLayout()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void cancelPendingMount() {
+        if (pendingScene != null) {
+            pendingScene.removePostLayoutPulseListener(pendingMount);
+            node.sceneProperty().removeListener(pendingSceneWatch);
+        }
+        pendingScene = null;
+        pendingMount = null;
+        pendingSceneWatch = null;
     }
 
     private void attach() {
@@ -143,6 +234,11 @@ public final class WebScrollImpl implements ScrollImpl {
         // during scene construction, before layout, when bounds are still zero. sync() refines it later.
         final double reservedHeight = (position == ScrollPosition.FIXED) ? 0
                 : AnchorGeometry.naturalHeight(node, AnchorGeometry.naturalWidth(node));
+        if (node.getLayoutBounds().getWidth() > 0 && node.getParent() != null) {
+            // the slot's position, without the node's own translate or transforms.
+            mountFlowTopLeft = node.getParent().localToScene(node.getLayoutX(), node.getLayoutY());
+            mountFlowW = node.getLayoutBounds().getWidth();
+        }
         final Region ph = mount.mount(reservedHeight, true, onDetach);
         if (ph == null) {
             return; // could not mount (no Pane parent / overlay host), node stays in flow
@@ -172,6 +268,11 @@ public final class WebScrollImpl implements ScrollImpl {
         LOGGER.debug("jpro-sticky[{}]: attached (overlay={}, parent={})", jsKey,
                 overlay.getId(), mount.originalParent().getClass().getSimpleName());
         sync();
+        // a mount from a post-layout listener renders before the next layout pass, so lay out the
+        // node's own children now in case the overlay's CSS or the pin's width changed them.
+        if (node instanceof Parent) {
+            ((Parent) node).layout();
+        }
     }
 
     /**
@@ -182,9 +283,16 @@ public final class WebScrollImpl implements ScrollImpl {
         if (torndown || placeholder == null) {
             return;
         }
-        final double flowW = placeholder.getWidth();
-        if (flowW <= 0) {
-            LOGGER.debug("jpro-sticky[{}]: sync skipped, placeholder width={}", jsKey, flowW);
+        // the placeholder takes over the flow geometry once it has been laid out. until then the
+        // measurement taken just before the mount stands in for it. the measurement is dropped after the
+        // placeholder's first layout pass, so it can never outlive a later reflow.
+        if (mountFlowTopLeft != null && !placeholder.isNeedsLayout()) {
+            mountFlowTopLeft = null;
+        }
+        final boolean placeholderLaidOut = placeholder.getWidth() > 0;
+        final double flowW = placeholderLaidOut ? placeholder.getWidth() : mountFlowW;
+        if (!placeholderLaidOut && mountFlowTopLeft == null) {
+            LOGGER.debug("jpro-sticky[{}]: sync skipped, placeholder not laid out yet", jsKey);
             return;
         }
         final boolean fixed = position == ScrollPosition.FIXED;
@@ -201,7 +309,10 @@ public final class WebScrollImpl implements ScrollImpl {
         }
 
         // node's flow anchor (scroll-independent: native scroll moves the browser, not the scene).
-        final Point2D flowTopLeft = placeholder.localToScene(0, 0);
+        // read through the transform property: it only reports a change once it has been read, so this
+        // keeps the localToSceneTransform listener live (a relocate after a resize then re-syncs).
+        final Point2D flowTopLeft = placeholderLaidOut
+                ? placeholder.getLocalToSceneTransform().transform(0, 0) : mountFlowTopLeft;
         final double flowX = flowTopLeft.getX();
         final double flowTop = flowTopLeft.getY();
 
@@ -300,8 +411,9 @@ public final class WebScrollImpl implements ScrollImpl {
         if (container == null || container == root) {
             return -1.0;
         }
-        final double containerBottom =
-                container.localToScene(0, container.getLayoutBounds().getHeight()).getY();
+        // read through the transform property, which keeps its listener live (see sync()).
+        final double containerBottom = container.getLocalToSceneTransform()
+                .transform(0, container.getLayoutBounds().getHeight()).getY();
         return containerBottom - nodeH;
     }
 
@@ -448,6 +560,7 @@ public final class WebScrollImpl implements ScrollImpl {
     @Override
     public void uninstall() {
         torndown = true;
+        cancelPendingMount();
 
         if (placeholder != null) {
             placeholder.layoutBoundsProperty().removeListener(relayout);
