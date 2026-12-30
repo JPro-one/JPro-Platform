@@ -135,7 +135,7 @@ object LinkUtil {
     private lazy val logger: Logger = LoggerFactory.getLogger(getClass.getName)
 
     @extension
-    class ExtendNodeWithLink(node: Node) {
+    implicit class ExtendNodeWithLink(node: Node) {
       def setNewLink(link: String, text: Option[String], pushState: Boolean, external: Boolean): Unit = {
         if (link != null && !isValidLink(link)) {
           logger.warn("Warning, link is not valid: " + link)
@@ -171,7 +171,7 @@ object LinkUtil {
     private lazy val logger: Logger = LoggerFactory.getLogger(getClass.getName)
 
     @extension
-    class ExtendNodeWithLink(node: Node) {
+    implicit class ExtendNodeWithLink(node: Node) {
 
       def setNewLink(link: String, text: Option[String], pushState: Boolean, external: Boolean): Unit = {
         if (link != null && !isValidLink(link)) {

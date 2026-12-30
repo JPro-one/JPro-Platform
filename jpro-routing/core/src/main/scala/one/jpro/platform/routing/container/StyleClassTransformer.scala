@@ -19,7 +19,7 @@ import javafx.scene.layout.StackPane
 class StyleClassTransformer(classes: ObservableList[String]) extends ContainerTransformer {
 
   /** Convenience constructor for fixed (non-reactive) style class lists. */
-  def this(classes: String*) = this(FXCollections.observableArrayList(classes: _*))
+  def this(classes: String*) = this(FXCollections.observableArrayList(classes*))
 
   override def createNode(): Node = new StyleClassContainer(classes)
 
@@ -41,7 +41,7 @@ private final class StyleClassContainer(source: ObservableList[String]) extends 
   getStyleClass.setAll(source)
 
   private val sourceListener: ListChangeListener[String] =
-    (_: ListChangeListener.Change[_ <: String]) => getStyleClass.setAll(source)
+    (_: ListChangeListener.Change[? <: String]) => getStyleClass.setAll(source)
 
   source.addListener(new WeakListChangeListener[String](sourceListener))
 }

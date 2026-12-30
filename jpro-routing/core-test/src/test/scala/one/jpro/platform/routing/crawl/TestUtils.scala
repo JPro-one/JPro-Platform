@@ -33,7 +33,7 @@ object TestUtils {
         LinkUtil.setLink(this,"mailto:a@b.com")
       }
       this <++ new ImageView() {
-        image = new Image("/testfiles/test.jpg")
+        this.image = new Image("/testfiles/test.jpg")
         this.setAccessibleRoleDescription("The Description")
       }
     }
@@ -60,9 +60,9 @@ object TestUtils {
   }
 
   class LeakStage() extends StackPane {
-    onceWhen(scene != null) --> {
+    onceWhen(this.scene != null) --> {
       println("Adding leak to scene.")
-      scene.getProperties().put(this,this)
+      this.scene.getProperties().put(this,this)
     }
   }
 }

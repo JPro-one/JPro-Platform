@@ -3,9 +3,8 @@ package one.jpro.platform.routing.dev
 import simplefx.core._
 import simplefx.all._
 import simplefx.experimental._
-import simplefx.util.Predef.extension
 object NodesHelper {
-  @extension class ExtNode(node: Node) {
+  @extension implicit class ExtNode(node: Node) {
     val isParent = node.isInstanceOf[Parent]
     lazy val parent = node.asInstanceOf[Parent]
 
@@ -17,7 +16,7 @@ object NodesHelper {
       }
     }
     @Bind var visibleTreeSize: Int = <--{
-      if(!visible) {
+      if(!node.visible) {
         0
       } else if(!isParent) {
         1

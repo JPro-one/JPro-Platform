@@ -48,7 +48,7 @@ Each `Scene` or `Parent` tracks its own CSS independently.
 
 ## Scala API — DynamicCSS (SimpleFX)
 
-Adds a reactive `cssString` property to `Parent` and `Scene`:
+Adds a reactive `cssString` property to `Parent` and `Scene`. This API needs Scala 3.9.x and the `de.sandec.simplefx` Gradle plugin (or the `-experimental` compiler flag).
 
 ```scala
 import one.jpro.platform.css.DynamicCSS._

@@ -18,15 +18,15 @@ object StatisticsTransformer {
   def create(): Transformer = ContainerTransformer.fromReactiveContainer(() => new StatisticsContainer)
 
   private class StatisticsContainer extends VBox with ReactiveContainer { CONTAINER =>
-    stylesheets <++ DevTransformer.getClass.getResource("/one/jpro/platform/routing/dev/statisticsfilter.css").toExternalForm
+    this.stylesheets <++ DevTransformer.getClass.getResource("/one/jpro/platform/routing/dev/statisticsfilter.css").toExternalForm
 
-    styleClass <++ "statisticsfilter-vbox"
+    this.styleClass <++ "statisticsfilter-vbox"
 
     override def toString(): String = s"DevTransformer(content=$content)"
 
     this <++ new TextFlow { // Should use flexbox later
 
-      styleClass <++ "statisticsfilter-hbox"
+      this.styleClass <++ "statisticsfilter-hbox"
 
       var webAPIData: WebAPIData = null
 
@@ -45,15 +45,15 @@ object StatisticsTransformer {
       class WebAPIData(val webAPI: WebAPI) {
         val instanceInfo = webAPI.getInstanceInfo
 
-        @Bind val afk = instanceInfo.afkProperty.toBindable
-        @Bind val latency = instanceInfo.latencyProperty.toBindable
-        @Bind val background = instanceInfo.backgroundProperty.toBindable
-        @Bind val lastUserActionTime = instanceInfo.lastActionTimeProperty.toBindable
-        @Bind val dataSent = instanceInfo.dataSentWSProperty.toBindable
-        @Bind val dataReceived = instanceInfo.dataReceivedWSProperty.toBindable
-        @Bind val nodesCreated = instanceInfo.nodesCreatedProperty.toBindable
-        @Bind val nodesSynchronized = instanceInfo.nodesSynchronizedProperty.toBindable
-        @Bind val nodesCollected = instanceInfo.nodesCollectedProperty.toBindable
+        @Bind val afk = instanceInfo.afkProperty.toBindable.v
+        @Bind val latency = instanceInfo.latencyProperty.toBindable.v
+        @Bind val background = instanceInfo.backgroundProperty.toBindable.v
+        @Bind val lastUserActionTime = instanceInfo.lastActionTimeProperty.toBindable.v
+        @Bind val dataSent = instanceInfo.dataSentWSProperty.toBindable.v
+        @Bind val dataReceived = instanceInfo.dataReceivedWSProperty.toBindable.v
+        @Bind val nodesCreated = instanceInfo.nodesCreatedProperty.toBindable.v
+        @Bind val nodesSynchronized = instanceInfo.nodesSynchronizedProperty.toBindable.v
+        @Bind val nodesCollected = instanceInfo.nodesCollectedProperty.toBindable.v
 
         @Bind var createdBeforeRequest = 0
         @Bind val createdSinceRequest = <--(nodesCreated - createdBeforeRequest)
@@ -107,28 +107,28 @@ object StatisticsTransformer {
           this <++ new StatBox(true) {
             labels <++ new Label("sent: ")
             values <++ new Label() {
-              text <-- toFileSizeString(webAPIData.dataSent.toInt)._1
+              this.text <-- toFileSizeString(webAPIData.dataSent.toInt)._1
             }
             units <++ new Label() {
-              text <-- toFileSizeString(webAPIData.dataSent.toInt)._2
+              this.text <-- toFileSizeString(webAPIData.dataSent.toInt)._2
             }
 
             labels <++ new Label("received: ")
             values <++ new Label() {
-              text <-- toFileSizeString(webAPIData.dataReceived.toInt)._1
+              this.text <-- toFileSizeString(webAPIData.dataReceived.toInt)._1
             }
             units <++ new Label() {
-              text <-- toFileSizeString(webAPIData.dataReceived.toInt)._2
+              this.text <-- toFileSizeString(webAPIData.dataReceived.toInt)._2
             }
           }
 
           this <++ new StatBox(true) {
             labels <++ new Label("Latency: ")
             values <++ new Label() {
-              text <-- ("" + toTimeString(webAPIData.latency * (millisecond))._1)
+              this.text <-- ("" + toTimeString(webAPIData.latency * (millisecond))._1)
             }
             units <++ new Label() {
-              text <-- ("" + toTimeString(webAPIData.latency * (millisecond))._2)
+              this.text <-- ("" + toTimeString(webAPIData.latency * (millisecond))._2)
             }
           }
         }
@@ -136,18 +136,18 @@ object StatisticsTransformer {
         this <++ new StatBox(true) {
           labels <++ new Label("loadTimeFX: ")
           values <++ new Label() {
-            text <-- ("" + toTimeString(loadTimeFX)._1)
+            this.text <-- ("" + toTimeString(loadTimeFX)._1)
           }
           units <++ new Label() {
-            text <-- ("" + toTimeString(loadTimeFX)._2)
+            this.text <-- ("" + toTimeString(loadTimeFX)._2)
           }
           if (WebAPI.isBrowser) {
             labels <++ new Label("loadTimeJS: ")
             values <++ new Label() {
-              text <-- ("" + toTimeString(loadTimeJS)._1)
+              this.text <-- ("" + toTimeString(loadTimeJS)._1)
             }
             units <++ new Label() {
-              text <-- ("" + toTimeString(loadTimeJS)._2)
+              this.text <-- ("" + toTimeString(loadTimeJS)._2)
             }
           }
         }
@@ -156,27 +156,27 @@ object StatisticsTransformer {
           this <++ new StatBox {
             labels <++ new Label("nodesSynchronized: ")
             values <++ new Label() {
-              text <-- ("" + webAPIData.nodesSynchronized)
+              this.text <-- ("" + webAPIData.nodesSynchronized)
             }
             labels <++ new Label("createdSinceRequest: ")
             values <++ new Label() {
-              text <-- ("" + webAPIData.createdSinceRequest)
+              this.text <-- ("" + webAPIData.createdSinceRequest)
             }
           }
         }
         this <++ new StatBox() {
           labels <++ new Label("Nodes: ")
           values <++ new Label() {
-            text <-- ("" + formatInt(CONTAINER.treeSize))
+            this.text <-- ("" + formatInt(CONTAINER.treeSize))
           }
           labels <++ new Label("visible Nodes: ")
           values <++ new Label() {
-            text <-- ("" + formatInt(CONTAINER.visibleTreeSize))
+            this.text <-- ("" + formatInt(CONTAINER.visibleTreeSize))
           }
         }
         this <++ new StatBox() {
           @Bind var minWidthV = 0.0
-          @Bind var treeVisisble = TreeShowing.treeShowing(this).toBindable
+          @Bind var treeVisisble = TreeShowing.treeShowing(this).toBindable.v
           when(treeVisisble) ==> {
             every(1 s) --> {
               minWidthV := this.scene.root.minWidth(-1)
@@ -184,22 +184,22 @@ object StatisticsTransformer {
           }
           labels <++ new Label("minWidth: ")
           values <++ new Label() {
-            text <-- ("" + minWidthV)
+            this.text <-- ("" + minWidthV)
           }
         }
       }
     }
     class StatBox(addUnits: Boolean = false) extends HBox {
-      styleClass <++ "statisticsfilter-statbox"
+      this.styleClass <++ "statisticsfilter-statbox"
 
       val labels = new VBox {
-        styleClass <++ "statisticsfilter-statbox-labels"
+        this.styleClass <++ "statisticsfilter-statbox-labels"
       }
       val values = new VBox {
-        styleClass <++ "statisticsfilter-statbox-values"
+        this.styleClass <++ "statisticsfilter-statbox-values"
       }
       val units = new VBox {
-        styleClass <++ "statisticsfilter-statbox-units"
+        this.styleClass <++ "statisticsfilter-statbox-units"
       }
 
       this <++ labels
@@ -209,9 +209,9 @@ object StatisticsTransformer {
       }
     }
     this <++ new StackPane {
-      pickOnBounds = false
+      this.pickOnBounds = false
       javafx.scene.layout.VBox.setVgrow(this, Priority.ALWAYS)
-      children <-- (if (content != null) List(content) else Nil)
+      this.children <-- (if (content != null) List(content) else Nil)
     }
   }
 

@@ -10,7 +10,7 @@ import simplefx.experimental._
 
 import java.io.File
 import java.util.function.Supplier
-import scala.collection.JavaConverters._
+import scala.jdk.CollectionConverters._
 
 object AppCrawler {
 
@@ -53,7 +53,7 @@ object AppCrawler {
       if (x.isInstanceOf[ScrollPane]) {
         crawlNode(x.asInstanceOf[ScrollPane].content)
       }
-      if (x.isInstanceOf[ListView[_]]) {
+      if (x.isInstanceOf[ListView[?]]) {
         val lview = x.asInstanceOf[ListView[Any]]
         if (lview.getItems != null) {
           lview.getItems.asScala.zipWithIndex.foreach { case (item, index) =>
@@ -102,7 +102,7 @@ object AppCrawler {
   def crawlRoute(prefix: String, createRoute: Supplier[Route]): CrawlReportApp = {
     // SimpleFX must be first touched on the FX thread; bootstrap it here so callers don't have to
     // (otherwise the first off-FX-thread touch fails with "Core was first triggered from thread ...").
-    scala.concurrent.Await.result(simplefx.cores.initializeCore(),
+    scala.concurrent.Await.result(simplefx.core.initializeCore(),
       scala.concurrent.duration.Duration(30, java.util.concurrent.TimeUnit.SECONDS))
     val crawler = new AppCrawler(prefix, () => {
       routeToRouteNode(createRoute.get())
@@ -133,7 +133,7 @@ object AppCrawler {
 
   def simplifyAndEncode(x: String) = encodeSlashes(simplifyURL(x))
   def encodeSlashes(x: String): String = {
-    x.replaceAllLiterally("/1", "/11")
+    x.replace("/1", "/11")
       .replaceRepeatedly("//", "/1/")
   }
 
@@ -149,7 +149,7 @@ object AppCrawler {
   )
   implicit class ExtStr(val x: String) extends AnyVal {
     def replaceRepeatedly(oldString: String, newString: String): String = {
-      val r = x.replaceAllLiterally(oldString,newString)
+      val r = x.replace(oldString,newString)
       if(r != x) r.replaceRepeatedly(oldString,newString) else r
     }
   }

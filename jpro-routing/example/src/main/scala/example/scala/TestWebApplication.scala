@@ -12,7 +12,7 @@ import org.controlsfx.control.PopOver
 import simplefx.all._
 import simplefx.core._
 
-import scala.collection.JavaConverters.asScalaBufferConverter
+import scala.jdk.CollectionConverters._
 
 class TestWebApplication extends RouteApp {
 
@@ -44,18 +44,18 @@ class TestWebApplication extends RouteApp {
       .and(get("/6400", (r) => Response.page(new ManyNodes(6400))))
       .and(get("/it's\" tricky", (r) => Response.page(new MainView)))
       .and(get("/it's\" tricky", (r) => Response.page(new MainView)))
-      .transform(DevTransformer.create)
-      .transform(StatisticsTransformer.create)
+      .transform(DevTransformer.create())
+      .transform(StatisticsTransformer.create())
   }
 
 
 }
 
 class Header(page: Page, sessionManager: SessionManager) extends HBox {
-  padding = Insets(10)
-  spacing = 10
+  this.padding = Insets(10)
+  this.spacing = 10
   class HeaderLink(str: String, url: String) extends Label (str) {
-    styleClass ::= "header-link"
+    this.styleClass ::= "header-link"
     if(url.nonEmpty) {
       setLink(this, url, Some(str))
     }
@@ -97,19 +97,19 @@ class Header2(page: Page, sessionManager: SessionManager) extends HBox {
   this <++ new Label(page.url)
 
   this <++ new Button("Backward") {
-    disable <-- (!WebAPI.isBrowser && sessionManager.historyBackward.isEmpty)
-    onAction --> {
+    this.disable <-- (!WebAPI.isBrowser && sessionManager.historyBackward.isEmpty)
+    this.onAction --> {
       goBack(this)
     }
   }
   this <++ new Button("Forward") {
-    disable <-- (!WebAPI.isBrowser && sessionManager.historyForward.isEmpty)
-    onAction --> {
+    this.disable <-- (!WebAPI.isBrowser && sessionManager.historyForward.isEmpty)
+    this.onAction --> {
       goForward(this)
     }
   }
   this <++ new Button("Backward2") {
-    onAction --> { e =>
+    this.onAction --> { e =>
       println("page.getSessionManager(): " + page.getSessionManager())
       page.getSessionManager().goBack()
     }
@@ -117,11 +117,11 @@ class Header2(page: Page, sessionManager: SessionManager) extends HBox {
 }
 
 class Footer(sessionManager: SessionManager) extends HBox {
-  spacing = 10
+  this.spacing = 10
   this <++ new Label("asd")
   this <++ new Label("url: " + sessionManager.url)
   this <++ new Button("refresh") {
-    onAction --> {
+    this.onAction --> {
       LinkUtil.refresh(this)
     }
   }
@@ -129,16 +129,16 @@ class Footer(sessionManager: SessionManager) extends HBox {
 
 trait SitePage extends Page { page =>
   override lazy val realContent: VBox = {
+    val theContent = content
     new VBox {
   // Cousing leak? style = "-fx-background-color: white;"
     //  transform = Scale(1.3,1.3)
-      spacing = 10
-      this <++ new Header(page, getSessionManager)
-      this <++ new Header2(page, getSessionManager)
-      val theContent = content
+      this.spacing = 10
+      this <++ new Header(page, getSessionManager())
+      this <++ new Header2(page, getSessionManager())
       javafx.scene.layout.VBox.setVgrow(theContent,Priority.ALWAYS)
       this <++ theContent
-      this <++ new Footer(getSessionManager)
+      this <++ new Footer(getSessionManager())
     }
   }
 
@@ -154,7 +154,7 @@ class UnknownPage(x: String) extends SitePage {
 
   override def fullscreen = false
 
-  def content = new Label("UNKNOWN PAGE: " + x) { font = new Font(60)}
+  def content = new Label("UNKNOWN PAGE: " + x) { this.font = new Font(60)}
 }
 
 class GreenView() extends SitePage {
@@ -163,7 +163,7 @@ class GreenView() extends SitePage {
 
   override def fullscreen = false
 
-  def content = new StackPane { style = "-fx-background-color: green;"}
+  def content = new StackPane { this.style = "-fx-background-color: green;"}
 }
 
 class MainView extends SitePage {
@@ -171,10 +171,10 @@ class MainView extends SitePage {
   def description = "desc Main"
 
   lazy val content = new VBox {
-    spacing = 100
+    this.spacing = 100
     def addGoogle: Node = {
       new StackPane(new Label("GOOGLE EXTERNAL") {
-        font = new Font(60);
+        this.font = new Font(60);
       }) {
         LinkUtil.setExternalLink(this, "http://google.com")
         /*this <++ new HTMLView {
@@ -187,9 +187,9 @@ class MainView extends SitePage {
       }
     }
     this <++ addGoogle
-    this <++ new Label(" label 123") { font = new Font(60)}
+    this <++ new Label(" label 123") { this.font = new Font(60)}
     this <++ new Button("Open Popup") { button =>
-      onAction --> {
+      this.onAction --> {
         val content = new VBox { box =>
           this <++ new Label("Im A Link to Google!") {
             setLink(this,"http://google.com")
@@ -201,13 +201,13 @@ class MainView extends SitePage {
       }
     }
     this <++ new VBox {
-      style = "-fx-background-color: yellow; -fx-padding: 50px;"
+      this.style = "-fx-background-color: yellow; -fx-padding: 50px;"
       this <++ new Label("Nested Links")
       this <++ new Label("Yellow")
       LinkUtil.setLink(this, "/yellow")
       this <++ new Label("RED") {
-        style = "-fx-background-color: red;"
-        font = new Font(60)
+        this.style = "-fx-background-color: red;"
+        this.font = new Font(60)
         LinkUtil.setLink(this, "/red")
       }
     }
@@ -218,10 +218,10 @@ class MainView extends SitePage {
     this <++ new Button("Copy Text2") {
       CopyUtil.setCopyOnClick(this, "Hello \n\n'`\"World\"!")
     }*/
-    this <++ new Label(" label 123") { font = new Font(60)}
-    this <++ new Label(" label 123") { font = new Font(60)}
+    this <++ new Label(" label 123") { this.font = new Font(60)}
+    this <++ new Label(" label 123") { this.font = new Font(60)}
     this <++ addGoogle
-    this <++ new Label("paralax" ) { font = new Font(60); setLink(this, "/paralax" ) }
+    this <++ new Label("paralax" ) { this.font = new Font(60); setLink(this, "/paralax" ) }
 
   }
 }
@@ -233,12 +233,12 @@ class ManyNodes(size: Int) extends SitePage {
 
   lazy val content = new VBox {
 
-    this <++ new Label("ManyNodes " + size) { font = new Font(60)}
+    this <++ new Label("ManyNodes " + size) { this.font = new Font(60)}
 
     this <++ new VBox {
-      spacing = 10
+      this.spacing = 10
       this.children = (1 to size).map { i =>
-        new Label("Node " + i) { font = new Font(15)}
+        new Label("Node " + i) { this.font = new Font(15)}
       }.toList
     }
   }
@@ -250,11 +250,11 @@ class SubView extends SitePage {
   override def fullscreen=false
 
   lazy val content = new VBox {
-    this <++ new Label("SUBVIEW") { font = new Font(60); padding = Insets(100)}
-    this <++ new Label("SUBVIEW") { font = new Font(60); padding = Insets(100)}
-    this <++ new Label("SUBVIEW") { font = new Font(60); padding = Insets(100)}
-    this <++ new Label("SUBVIEW") { font = new Font(60); padding = Insets(100)}
-    this <++ new Label("I'm fullscreen!") { font = new Font(60)}
+    this <++ new Label("SUBVIEW") { this.font = new Font(60); this.padding = Insets(100)}
+    this <++ new Label("SUBVIEW") { this.font = new Font(60); this.padding = Insets(100)}
+    this <++ new Label("SUBVIEW") { this.font = new Font(60); this.padding = Insets(100)}
+    this <++ new Label("SUBVIEW") { this.font = new Font(60); this.padding = Insets(100)}
+    this <++ new Label("I'm fullscreen!") { this.font = new Font(60)}
   }
 }
 
@@ -276,11 +276,11 @@ class PDFTest extends SitePage {
   def description = "pdf desc"
 
   lazy val content = new VBox {
-    this <++ new Label("PAGE 1") { font = new Font(60)}
+    this <++ new Label("PAGE 1") { this.font = new Font(60)}
     this <++ new HTMLView("<div style=\"break-after:page\"></div>")
-    this <++ new Label("PAGE 2") { font = new Font(60)}
+    this <++ new Label("PAGE 2") { this.font = new Font(60)}
     this <++ new HTMLView("<div style=\"break-after:page\"></div>")
-    this <++ new Label("PAGE 3") { font = new Font(60)}
+    this <++ new Label("PAGE 3") { this.font = new Font(60)}
   }
 }
 object LeakingPage {
@@ -293,7 +293,7 @@ class LeakingPage extends SitePage {
   LeakingPage.instances ::= this
 
   val content = new VBox {
-    this <++ new Label("Leaks") { font = new Font(60)}
+    this <++ new Label("Leaks") { this.font = new Font(60)}
   }
 }
 class CollectingPage extends SitePage {
@@ -308,7 +308,7 @@ class CollectingPage extends SitePage {
   }
 
   val content = new VBox {
-    this <++ new Label("Leaks") { font = new Font(60)}
+    this <++ new Label("Leaks") { this.font = new Font(60)}
   }
 }
 class JMemoryBuddyPage extends SitePage {
@@ -319,12 +319,12 @@ class JMemoryBuddyPage extends SitePage {
 
   val content = new VBox {
     this <++ new Label() {
-      text = JMemoryBuddyLive.getReport.toString
-      wrapText = true
+      this.text = JMemoryBuddyLive.getReport.toString
+      this.wrapText = true
     }
     this <++ new Label() {
-      text = JMemoryBuddyLive.getReport.uncollectedEntries.asScala.map(_.name).mkString("\n")
-      wrapText = true
+      this.text = JMemoryBuddyLive.getReport.uncollectedEntries.asScala.map(_.name).mkString("\n")
+      this.wrapText = true
     }
   }
 }
@@ -339,31 +339,31 @@ class ParalaxPage extends SitePage {
 
   val content = new StackPane {
     this <++ new Region {
-      maxWidthProp = 5
-      style = "-fx-background-color: green;"
+      this.maxWidthProp = 5
+      this.style = "-fx-background-color: green;"
     }
     this <++ new VBox {
-      spacing = 200
+      this.spacing = 200
 
       this <++ new ParallaxView(img1) {
-        minWH = (250,300)
-        style = "-fx-border-width:1; -fx-border-color:black;"
+        this.minWH = (250,300)
+        this.style = "-fx-border-width:1; -fx-border-color:black;"
       }
       this <++ new ParallaxView(img1) {
-        minWH = (250,400)
-        style = "-fx-border-width:1; -fx-border-color:black;"
+        this.minWH = (250,400)
+        this.style = "-fx-border-width:1; -fx-border-color:black;"
       }
       this <++ new ParallaxView(img1) {
-        minWH = (250,400)
-        style = "-fx-border-width:1; -fx-border-color:black;"
+        this.minWH = (250,400)
+        this.style = "-fx-border-width:1; -fx-border-color:black;"
       }
       this <++ new Label("asdf")
       this <++ new Label("asdf")
       this <++ new Label("asdf")
     }
     this <++ new Region {
-      maxWidthProp = 5
-      style = "-fx-background-color: green;"
+      this.maxWidthProp = 5
+      this.style = "-fx-background-color: green;"
     }
   }
 

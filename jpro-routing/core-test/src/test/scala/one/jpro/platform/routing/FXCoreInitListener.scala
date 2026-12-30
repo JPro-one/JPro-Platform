@@ -16,6 +16,6 @@ import scala.concurrent.duration._
 class FXCoreInitListener extends LauncherSessionListener {
   override def launcherSessionOpened(session: LauncherSession): Unit = {
     // Nothing from simplefx.core may be touched here: on this (non-FX) thread it would race the initialization
-    Await.result(simplefx.cores.initializeCore(), 30.seconds)
+    Await.result(simplefx.core.initializeCore(), 30.seconds)
   }
 }

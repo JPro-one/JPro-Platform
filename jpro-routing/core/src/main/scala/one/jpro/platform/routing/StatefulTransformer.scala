@@ -63,7 +63,7 @@ object StatefulTransformerContext {
     try body.get() finally inRequestLambda = prev
   }
 
-  private[routing] def checkConstruction(filterClass: Class[_]): Unit = {
+  private[routing] def checkConstruction(filterClass: Class[?]): Unit = {
     if (inRequestLambda) {
       violationHandler(
         s"Stateful filter ${filterClass.getName} was constructed inside a per-request route lambda. " +

@@ -11,7 +11,7 @@ object TestWebApplicationHTTP {
 }
 class TestWebApplicationHTTP extends RouteHTTP {
 
-  override def getRoute: Route = {
+  override def getRoute(): Route = {
     new TestWebApplication().createRoute()
   }
 

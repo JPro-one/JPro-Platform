@@ -9,12 +9,12 @@ import java.net.URL
 
 object DynamicCSS {
 
-  @extension class AddCSSStringParent(parent: Parent) {
+  @extension implicit class AddCSSStringParent(parent: Parent) {
     def isShowing = parent.scene != null && parent.scene.window != null && parent.scene.window.showing
     @Bind private var showingCSS = <--((this.isShowing, cssString))
 
     lazy val _cssStringProperty = new SimpleStringProperty("")
-    @Bind var cssString: String = _cssStringProperty.toBindable <> {
+    @Bind var cssString: String = _cssStringProperty.toBindable.v <> {
       var previousURL: URL = null
       var previousKey: String = null
       updated(showingCSS --> { x =>
@@ -40,12 +40,12 @@ object DynamicCSS {
     def cssStringProperty: StringProperty = _cssStringProperty
   }
 
-  @extension class AddCSSStringScene(scene: Scene) {
+  @extension implicit class AddCSSStringScene(scene: Scene) {
     def isShowing = scene.window != null && scene.window.showing
     @Bind private var showingCSS = <--((this.isShowing, cssString))
 
     lazy val _cssStringProperty = new SimpleStringProperty("")
-    @Bind var cssString: String = _cssStringProperty.toBindable <> {
+    @Bind var cssString: String = _cssStringProperty.toBindable.v <> {
       var previousURL: URL = null
       var previousKey: String = null
       updated(showingCSS --> { x =>

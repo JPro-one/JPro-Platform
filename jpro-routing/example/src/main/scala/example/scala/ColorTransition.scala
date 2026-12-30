@@ -18,9 +18,9 @@ class ColorTransition(stage: Stage) extends RouteNode(stage) {
   def gen(x: String, next: String, color: Color): Response = Response.node(new StackPane {
     LinkUtil.setLink(this,next)
     this <++ new Label(x) {
-      style = "-fx-font-size: 36px;"
+      this.style = "-fx-font-size: 36px;"
     }
-    style = s"-fx-background-color: ${toHexString(color)};"
+    this.style = s"-fx-background-color: ${toHexString(color)};"
   })
   /* Util rename into LinkUtil */
   setRoute(
@@ -44,13 +44,13 @@ class ColorTransition(stage: Stage) extends RouteNode(stage) {
 }
 
 
-object ColorTransitionApp extends App
-@SimpleFXApp class ColorTransitionApp {
+object ColorTransitionApp extends SimpleFXAppLauncher(classOf[ColorTransitionApp])
+class ColorTransitionApp extends SimpleFXAppApplication(new SimpleFXApp(_) {
   val app = new ColorTransition(stage)
   if(WebAPI.isBrowser) {
-    root = app
+    this.root = app
   } else {
-    scene = new Scene(app, 1400,800)
+    this.scene = new Scene(app, 1400,800)
   }
   app.start(SessionManager.getDefault(app,stage))
-}
+})

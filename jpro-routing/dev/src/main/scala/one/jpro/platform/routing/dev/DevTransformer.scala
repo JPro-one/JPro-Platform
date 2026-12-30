@@ -23,13 +23,13 @@ object DevTransformer {
   }
 
   private class DevContainer extends VBox with ReactiveContainer { CONTAINER =>
-    stylesheets <++ DevTransformer.getClass.getResource("/one/jpro/platform/routing/dev/devfilter.css").toExternalForm
+    this.stylesheets <++ DevTransformer.getClass.getResource("/one/jpro/platform/routing/dev/devfilter.css").toExternalForm
 
-    styleClass <++ "devfilter-vbox"
+    this.styleClass <++ "devfilter-vbox"
     override def toString(): String = s"DevTransformer(content=$content)"
 
     @Bind var report: JMemoryBuddyLive.Report = JMemoryBuddyLive.getReport
-    request --> updateReport
+    request --> updateReport()
     def updateReport(): Unit = {
       logger.debug("Calling GC (DevTransformer)")
       System.gc()
@@ -37,25 +37,25 @@ object DevTransformer {
     }
 
     this <++ new TextFlow { // Should use flexbox later
-      styleClass <++ "devfilter-hbox"
+      this.styleClass <++ "devfilter-hbox"
       this <++ new Button() {
-        styleClass ::= "devfilter-icon-button"
-        graphic = new FontIcon("eva-arrow-back")
-        onAction --> {
+        this.styleClass ::= "devfilter-icon-button"
+        this.graphic = new FontIcon("eva-arrow-back")
+        this.onAction --> {
           LinkUtil.goBack(this)
         }
       }
       this <++ new Button() {
-        styleClass ::= "devfilter-icon-button"
-        graphic = new FontIcon("eva-arrow-forward")
-        onAction --> {
+        this.styleClass ::= "devfilter-icon-button"
+        this.graphic = new FontIcon("eva-arrow-forward")
+        this.onAction --> {
           LinkUtil.goForward(this)
         }
       }
       this <++ new Button() {
-        styleClass ::= "devfilter-icon-button"
-        graphic = new FontIcon("ion4-ios-refresh")
-        onAction --> {
+        this.styleClass ::= "devfilter-icon-button"
+        this.graphic = new FontIcon("ion4-ios-refresh")
+        this.onAction --> {
           LinkUtil.refresh(this)
         }
       }
@@ -66,12 +66,12 @@ object DevTransformer {
             this.text = request.getPath()
           }
         }
-        onAction --> {
+        this.onAction --> {
           LinkUtil.gotoPage(this, getText())
         }
       }
       this <++ new Button("Scenic Page") {
-        onAction --> {
+        this.onAction --> {
           if (WebAPI.isBrowser) {
             val stage = new Stage()
             WebAPI.getWebAPI(CONTAINER.getScene).openStageAsPopup(stage)
@@ -82,33 +82,33 @@ object DevTransformer {
         }
       }
       this <++ new Label {
-        text <-- ("Pages uncollected: " + report.uncollectedEntries.size())
-        onClick --> { e => ??? }
+        this.text <-- ("Pages uncollected: " + report.uncollectedEntries.size())
+        this.onClick --> { e => ??? }
       }
       this <++ new Button("Force GC") {
-        onAction --> {
+        this.onAction --> {
           updateReport()
           in(1 s) --> updateReport()
         }
       }
       this <++ new Label {
-        def layouts: Option[Int] = if (scene != null) {
+        def layouts: Option[Int] = if (this.scene != null) {
           Some(LinkUtil.getSessionManager(this).webApp.getLayoutCounter())
         } else None
-        text <-- ("LayoutCounter: " + layouts.map(_.toString).getOrElse("-"))
+        this.text <-- ("LayoutCounter: " + layouts.map(_.toString).getOrElse("-"))
       }
       this <++ new Label { LABEL =>
         getStyleClass.add("devfilter-focus-label")
-        text <-- ("Focused: " + (if (scene == null) "" else scene.focusOwner))
-        tooltip = new Tooltip() {
-          text <-- ("Focused: " + (if (LABEL.scene == null) "" else LABEL.scene.focusOwner))
+        this.text <-- ("Focused: " + (if (this.scene == null) "" else this.scene.focusOwner))
+        this.tooltip = new Tooltip() {
+          this.text <-- ("Focused: " + (if (LABEL.scene == null) "" else LABEL.scene.focusOwner))
         }
       }
     }
     this <++ new StackPane {
-      pickOnBounds = false
+      this.pickOnBounds = false
       javafx.scene.layout.VBox.setVgrow(this, Priority.ALWAYS)
-      children <-- (if (content != null) List(content) else Nil)
+      this.children <-- (if (content != null) List(content) else Nil)
     }
   }
 

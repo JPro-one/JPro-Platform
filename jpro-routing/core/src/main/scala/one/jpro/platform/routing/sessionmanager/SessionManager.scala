@@ -37,9 +37,9 @@ trait SessionManager { THIS =>
   val currentHistoryProperty: ObjectProperty[HistoryEntry] = new SimpleObjectProperty(null)
   val getHistoryForwards: ObservableList[HistoryEntry] = FXCollections.observableArrayList()
 
-  @Bind var historyBackward: List[HistoryEntry] = getHistoryBackward.toBindable
-  @Bind var historyCurrent : HistoryEntry = currentHistoryProperty.toBindable
-  @Bind var historyForward : List[HistoryEntry] = getHistoryForwards.toBindable
+  @Bind var historyBackward: List[HistoryEntry] = getHistoryBackward.toBindable.v
+  @Bind var historyCurrent : HistoryEntry = currentHistoryProperty.toBindable.v
+  @Bind var historyForward : List[HistoryEntry] = getHistoryForwards.toBindable.v
 
   @Bind var url: String = null
   @Bind var page: Page = null
@@ -139,7 +139,7 @@ trait SessionManager { THIS =>
 //      logger.debug(s"nodes: ${oldView.realContent} - ${newView.realContent}")
       JMemoryBuddyLive.markCollectable(s"Page url: ${oldView.url} title: ${oldView.title}", oldView.realContent)
     }
-    if(oldView.subPage() != null && newView.subPage != null) {
+    if(oldView.subPage() != null && newView.subPage() != null) {
       markPageCollectable(oldView.subPage(), newView.subPage())
     }
   }

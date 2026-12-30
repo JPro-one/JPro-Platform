@@ -51,6 +51,7 @@ Check out the DevTransformer in the module jpro-routing-dev.
 For example, the DevTransformer and StatisticsTransformer are very useful for development.
 
 ### Hello World
+Using jpro-routing from Scala needs Scala 3.9.x and the `de.sandec.simplefx` Gradle plugin (or the `-experimental` compiler flag).
 
 Checkout our sample project for a small application showing the features of JPro Routing:
 https://github.com/JPro-one/jpro-routing-sample
