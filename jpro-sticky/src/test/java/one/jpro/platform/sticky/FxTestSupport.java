@@ -72,14 +72,13 @@ public final class FxTestSupport {
             @Override
             public void handle(long now) {
                 ticks.countDown();
+                if (ticks.getCount() == 0) stop();
             }
         };
         onFx(timer::start);
-        try {
-            await(ticks, "JavaFX pulse");
-        } finally {
-            onFx(timer::stop);
-        }
+        await(ticks, "JavaFX pulse");
+        // let the second tick's pulse finish too.
+        onFx(() -> { });
     }
 
     /**
