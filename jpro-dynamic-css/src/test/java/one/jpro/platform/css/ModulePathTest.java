@@ -26,7 +26,7 @@ class ModulePathTest {
                     "modulepath.ModulePathApp")
                     .redirectErrorStream(true).redirectOutput(log.toFile()).start();
             boolean finished = process.waitFor(60, TimeUnit.SECONDS);
-            process.destroyForcibly();
+            process.destroyForcibly().waitFor();
             String output = Files.readString(log, StandardCharsets.UTF_8);
             assertTrue(finished, output);
             assertEquals(0, process.exitValue(), output);

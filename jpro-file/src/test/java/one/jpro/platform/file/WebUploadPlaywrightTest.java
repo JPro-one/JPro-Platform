@@ -71,6 +71,7 @@ public class WebUploadPlaywrightTest extends JProPlaywrightTest {
 
     @Test
     void directoryPickerIsUnsupportedInTheBrowser() {
+        awaitText(".jpro-id-directoryPicker", "UnsupportedOperationException");
         assertEquals("UnsupportedOperationException", text(".jpro-id-directoryPicker"));
     }
 
