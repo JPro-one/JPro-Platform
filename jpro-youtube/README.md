@@ -7,7 +7,7 @@ the browser it uses a native YouTube `<iframe>`; on the desktop it falls back to
 
 ```groovy
 dependencies {
-    implementation("one.jpro.platform:jpro-youtube:0.9.0")
+    implementation("one.jpro.platform:jpro-youtube:0.10.0")
 }
 ```
 

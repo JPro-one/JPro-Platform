@@ -2,13 +2,12 @@
 
 ## 0.10.x
 
-### 0.10.0 (unreleased)
+### 0.10.0 (December 30, 2026)
 
-#### Breaking changes
-* **jpro-routing, jpro-dynamic-css:** updated to Scala 3.9 and SimpleFX 4.0.4. Scala projects need Scala 3.9.x and the
-  `de.sandec.simplefx` Gradle plugin (or the `-experimental` compiler flag). Projects on Scala 2.13 stay on 0.9.x.
-* **jpro-routing:** `LinkUtil` has to be called on the JavaFX thread. Before, passing the `RouteNode` itself also
-  worked from other threads.
+#### Changes
+* **jpro-routing:** `LinkUtil` has to be called on the JavaFX thread.
+* Internal update to Scala 3.9 and SimpleFX 4. Nothing changes for Java projects; Scala projects need Scala 3.9
+  (see the jpro-routing README).
 
 #### Bugfixes
 * **jpro-sticky:** a sticky node no longer flashes in the top left corner when a page is opened in the browser.

@@ -7,7 +7,7 @@ applications, on both desktop and in the browser.
 
 ```groovy
 dependencies {
-    implementation("one.jpro.platform:jpro-routing-popup:0.9.0")
+    implementation("one.jpro.platform:jpro-routing-popup:0.10.0")
 }
 ```
 

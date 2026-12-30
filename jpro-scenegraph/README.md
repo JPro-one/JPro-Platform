@@ -8,7 +8,7 @@ to an LLM.
 
 ```groovy
 dependencies {
-    implementation("one.jpro.platform:jpro-scenegraph:0.9.0")
+    implementation("one.jpro.platform:jpro-scenegraph:0.10.0")
 }
 ```
 

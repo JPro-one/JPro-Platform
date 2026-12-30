@@ -14,7 +14,7 @@ Gradle:
 
 ```groovy
 dependencies {
-    testImplementation("one.jpro.platform:jpro-playwright:0.9.0")
+    testImplementation("one.jpro.platform:jpro-playwright:0.10.0")
 }
 ```
 
@@ -24,7 +24,7 @@ Maven:
 <dependency>
     <groupId>one.jpro.platform</groupId>
     <artifactId>jpro-playwright</artifactId>
-    <version>0.9.0</version>
+    <version>0.10.0</version>
     <scope>test</scope>
 </dependency>
 ```
